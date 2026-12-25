@@ -32,14 +32,47 @@
   if (btnR) btnR.addEventListener("click", function () { setChoice("rejected"); });
 
 
-  /* Ranking da cesta por cidade. */
+  /* Ranking da cesta: reserva estatica Dieese/Conab exibida na hora;
+     a funcao descobre-ranking substitui quando responde com cidades. */
   (function ranking() {
     var msg = document.getElementById("ranking-msg");
     var body = document.getElementById("ranking-body");
-    if (!msg || !body || !cfg.supabaseUrl) return;
+    if (!msg || !body) return;
+    var STATIC_CITIES = [
+      { city: "Aracaju", state: "SE", total: 682.73, change_12m_pct: 26.88 },
+      { city: "Natal", state: "RN", total: 718.11, change_12m_pct: 21.43 },
+      { city: "Maceió", state: "AL", total: 720.12, change_12m_pct: 26.01 },
+      { city: "João Pessoa", state: "PB", total: 736.85, change_12m_pct: 23.29 },
+      { city: "Salvador", state: "BA", total: 745.62, change_12m_pct: 24.65 },
+      { city: "Recife", state: "PE", total: 758.02, change_12m_pct: 26.60 },
+      { city: "Teresina", state: "PI", total: 780.76, change_12m_pct: 22.71 },
+      { city: "São Luís", state: "MA", total: 783.98, change_12m_pct: 25.07 },
+      { city: "Rio Branco", state: "AC", total: 784.98, change_12m_pct: 23.44 },
+      { city: "Boa Vista", state: "RR", total: 789.59, change_12m_pct: 17.99 },
+      { city: "Porto Velho", state: "RO", total: 793.95, change_12m_pct: 29.28 },
+      { city: "Macapá", state: "AP", total: 808.46, change_12m_pct: 25.68 },
+      { city: "Manaus", state: "AM", total: 811.57, change_12m_pct: 28.95 },
+      { city: "Belém", state: "PA", total: 832.18, change_12m_pct: 24.92 },
+      { city: "Brasília", state: "DF", total: 875.75, change_12m_pct: 24.50 },
+      { city: "Fortaleza", state: "CE", total: 879.55, change_12m_pct: 31.15 },
+      { city: "Palmas", state: "TO", total: 879.62, change_12m_pct: 30.78 },
+      { city: "Belo Horizonte", state: "MG", total: 898.12, change_12m_pct: 26.14 },
+      { city: "Goiânia", state: "GO", total: 898.45, change_12m_pct: 25.24 },
+      { city: "Vitória", state: "ES", total: 917.27, change_12m_pct: 25.39 },
+      { city: "Curitiba", state: "PR", total: 921.49, change_12m_pct: 23.59 },
+      { city: "Campo Grande", state: "MS", total: 928.68, change_12m_pct: 19.13 },
+      { city: "Porto Alegre", state: "RS", total: 970.48, change_12m_pct: 22.88 },
+      { city: "Cuiabá", state: "MT", total: 997.55, change_12m_pct: 26.28 },
+      { city: "Florianópolis", state: "SC", total: 998.47, change_12m_pct: 24.70 },
+      { city: "Rio de Janeiro", state: "RJ", total: 1003.66, change_12m_pct: 28.02 },
+      { city: "São Paulo", state: "SP", total: 1018.49, change_12m_pct: 21.07 }
+    ];
+    var shareText = "";
     function brl(v) {
       return "R$ " + Number(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
+    function pct1(v) { return Number(v).toFixed(1).replace(".", ",") + "%"; }
+    function pct2(v) { return Number(v).toFixed(2).replace(".", ",") + "%"; }
     function dataBR(iso) {
       if (!iso) return "";
       var d = new Date(iso);
@@ -49,6 +82,82 @@
     function norm(t) {
       return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
+    function render(cities, opts) {
+      cities = cities.slice().sort(function (a, b) { return a.total - b.total; });
+      var first = cities[0], last = cities[cities.length - 1];
+      var difference = Math.round((last.total - first.total) * 100) / 100;
+      var differencePct = first.total ? difference / first.total * 100 : 0;
+      document.getElementById("ranking-lead").textContent = opts.lead;
+      document.getElementById("ranking-diff").innerHTML =
+        "Cesta mais barata: <strong>" + first.city + "/" + first.state + " " + brl(first.total) + "</strong><br>" +
+        "Mais cara: <span class=\"expensive\">" + last.city + "/" + last.state + " " + brl(last.total) + "</span><br>" +
+        "Diferença de " + brl(difference) + " (" + pct1(differencePct) + ")";
+      document.getElementById("ranking-list").innerHTML = cities.map(function (c, i) {
+        var cls = [];
+        if (i === 0) cls.push("first");
+        if (i === cities.length - 1) cls.push("last");
+        if (opts.highlightCity && norm(c.city) === norm(opts.highlightCity)) cls.push("highlight");
+        var tags = [];
+        if (i === 0) tags.push("cesta mais barata");
+        if (i === cities.length - 1) tags.push("cesta mais cara");
+        if (opts.highlightCity && norm(c.city) === norm(opts.highlightCity)) tags.push("em destaque");
+        tags.push(opts.tag(c));
+        return "<li class=\"" + cls.join(" ") + "\" data-city=\"" + norm(c.city) + "\">" +
+          "<span class=\"pos\">" + (i + 1) + "º</span>" +
+          "<span class=\"city\">" + c.city + "/" + c.state + "<small>" + tags.join(" · ") + "</small></span>" +
+          "<span class=\"total\">" + brl(c.total) + "</span></li>";
+      }).join("");
+      document.getElementById("ranking-meta").textContent = opts.meta;
+      var wrap = document.getElementById("ranking-items-wrap");
+      var items = opts.items || [];
+      wrap.hidden = !items.length;
+      document.getElementById("ranking-items").innerHTML = items.map(function (i) {
+        return "<li>" + i.quantity + "x " + i.name + "</li>";
+      }).join("");
+      shareText = opts.share(first, last, difference, differencePct, cities);
+      document.getElementById("share-whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+      msg.hidden = true;
+      body.hidden = false;
+    }
+    function renderStatic() {
+      render(STATIC_CITIES, {
+        lead: "Cesta básica nas capitais, novembro de 2026. Fonte: Dieese e Conab.",
+        highlightCity: "Porto Alegre",
+        tag: function (c) { return "alta de " + pct2(c.change_12m_pct) + " em 12 meses"; },
+        meta: "Cesta básica nas 27 capitais, novembro de 2026. Fonte: Dieese e Conab. " +
+          "As quantidades dos itens variam por região, conforme a metodologia da cesta, por isso a comparação entre capitais pede essa ressalva. " +
+          "Alta em 12 meses indicada em cada capital.",
+        items: [],
+        share: function (first, last, difference, differencePct, cities) {
+          var poa = null, pos = 0;
+          cities.forEach(function (c, i) { if (norm(c.city) === "porto alegre") { poa = c; pos = i + 1; } });
+          return "Quanto custa a cesta básica na tua capital? Ranking de novembro de 2026: mais barata, " +
+            first.city + "/" + first.state + " " + brl(first.total) + "; mais cara, " + last.city + "/" + last.state +
+            " " + brl(last.total) + ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
+            (poa ? "Porto Alegre/RS está em " + pos + "º, com " + brl(poa.total) + ". " : "") +
+            "Fonte: Dieese e Conab, novembro de 2026. Vê o ranking das 27 capitais: https://descobrepreco.com.br";
+        }
+      });
+    }
+    renderStatic();
+    document.getElementById("share-copy").addEventListener("click", function () {
+      var sm = document.getElementById("share-msg");
+      function done() { sm.textContent = "Texto copiado. Cola onde quiseres compartilhar."; sm.hidden = false; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(done, function () { sm.textContent = shareText; sm.hidden = false; });
+      } else { sm.textContent = shareText; sm.hidden = false; }
+    });
+    document.getElementById("ranking-search").addEventListener("input", function (ev) {
+      var q = norm(ev.target.value.trim());
+      var found = null;
+      document.getElementById("ranking-list").querySelectorAll("li").forEach(function (li) {
+        var hit = q && li.getAttribute("data-city").indexOf(q) !== -1;
+        li.classList.toggle("found", !!hit);
+        if (hit && !found) found = li;
+      });
+      if (found) found.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    if (!cfg.supabaseUrl) return;
     fetch(cfg.supabaseUrl + "/functions/v1/descobre-ranking", {
       headers: { "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey }
     }).then(function (r) {
@@ -57,55 +166,24 @@
     }).then(function (d) {
       var cities = d.cities || [];
       if (cities.length < 2) throw new Error("ranking");
-      var first = cities[0], last = cities[cities.length - 1];
-      document.getElementById("ranking-diff").innerHTML =
-        "Cesta mais barata: <strong>" + first.city + "/" + first.state + " " + brl(first.total) + "</strong><br>" +
-        "Mais cara: <span class=\"expensive\">" + last.city + "/" + last.state + " " + brl(last.total) + "</span><br>" +
-        "Diferença de " + brl(d.difference) + " (" + String(d.difference_pct).replace(".", ",") + "%)";
-      var list = document.getElementById("ranking-list");
-      list.innerHTML = cities.map(function (c, i) {
-        var cls = i === 0 ? "first" : (i === cities.length - 1 ? "last" : "");
-        var tag = i === 0 ? "cesta mais barata" : (i === cities.length - 1 ? "cesta mais cara" : c.store_count + " lojas monitoradas");
-        return "<li class=\"" + cls + "\" data-city=\"" + norm(c.city) + "\">" +
-          "<span class=\"pos\">" + c.position + "º</span>" +
-          "<span class=\"city\">" + c.city + "/" + c.state + "<small>" + tag + "</small></span>" +
-          "<span class=\"total\">" + brl(c.total) + "</span></li>";
-      }).join("");
-      document.getElementById("ranking-meta").textContent =
-        "Cesta com " + (d.basket.items_count || "") + " itens, preços registrados em supermercados brasileiros. " +
-        "Consulta em " + dataBR(d.checked_at) + ". " + (d.note || "");
-      var items = (d.basket && d.basket.items) || [];
-      document.getElementById("ranking-items").innerHTML = items.map(function (i) {
-        return "<li>" + i.quantity + "x " + i.name + "</li>";
-      }).join("");
-      var texto = "Quanto custa a cesta na tua cidade? Mais barata: " + first.city + "/" + first.state +
-        " " + brl(first.total) + ". Mais cara: " + last.city + "/" + last.state + " " + brl(last.total) +
-        ". Diferença de " + brl(d.difference) + ". Vê o ranking completo: https://descobrepreco.com.br";
-      document.getElementById("share-whatsapp").href =
-        "https://wa.me/?text=" + encodeURIComponent(texto);
-      document.getElementById("share-copy").addEventListener("click", function () {
-        var sm = document.getElementById("share-msg");
-        function done() { sm.textContent = "Texto copiado. Cola onde quiseres compartilhar."; sm.hidden = false; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(texto).then(done, function () {
-            sm.textContent = texto; sm.hidden = false;
-          });
-        } else { sm.textContent = texto; sm.hidden = false; }
+      render(cities, {
+        lead: "Ranking das cidades com a cesta mais barata e mais cara, com preços registrados em supermercados brasileiros.",
+        highlightCity: "Porto Alegre",
+        tag: function (c) { return (c.store_count || 0) + " lojas monitoradas"; },
+        meta: "Cesta com " + ((d.basket && d.basket.items_count) || "") + " itens, preços registrados em supermercados brasileiros. " +
+          "Consulta em " + dataBR(d.checked_at) + ". " + (d.note || ""),
+        items: (d.basket && d.basket.items) || [],
+        share: function (first, last, difference, differencePct) {
+          return "Quanto custa a cesta na tua cidade? Mais barata: " + first.city + "/" + first.state +
+            " " + brl(first.total) + ". Mais cara: " + last.city + "/" + last.state + " " + brl(last.total) +
+            ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
+            "Fonte: preços registrados em supermercados brasileiros, consulta em " + dataBR(d.checked_at) +
+            ". Vê o ranking completo: https://descobrepreco.com.br";
+        }
       });
-      document.getElementById("ranking-search").addEventListener("input", function (ev) {
-        var q = norm(ev.target.value.trim());
-        var found = null;
-        list.querySelectorAll("li").forEach(function (li) {
-          var hit = q && li.getAttribute("data-city").indexOf(q) === 0;
-          li.classList.toggle("found", !!hit);
-          if (hit && !found) found = li;
-        });
-        if (found) found.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
-      msg.hidden = true;
-      body.hidden = false;
     }).catch(function () {
-      msg.textContent = "Não conseguimos montar o ranking agora. O escanear produto aqui embaixo continua funcionando.";
+      /* Reserva estatica ja exibida; falha da funcao nao esconde o ranking. */
+      renderStatic();
     });
   })();
 

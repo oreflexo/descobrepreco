@@ -20,22 +20,50 @@
 <a href="index.html"><img class="logo" src="logo.png" alt="Descobre Preço"></a>
 </div></header>
 <main><div class="wrap narrow">
-<section class="ranking" id="ranking" aria-label="Ranking da cesta por cidade">
+<section class="ranking" id="ranking" aria-label="Ranking da cesta básica nas capitais">
 <h1>Quanto custa a cesta na tua cidade?</h1>
-<p class="lead">Ranking das cidades com a cesta mais barata e mais cara, com preços registrados em supermercados brasileiros.</p>
-<div class="msg info" id="ranking-msg" role="status">Montando o ranking...</div>
-<div id="ranking-body" hidden>
-<p class="ranking-diff" id="ranking-diff"></p>
+<p class="lead" id="ranking-lead">Cesta básica nas capitais, novembro de 2026. Fonte: Dieese e Conab.</p>
+<div class="msg info" id="ranking-msg" role="status" hidden></div>
+<div id="ranking-body">
+<p class="ranking-diff" id="ranking-diff">Cesta mais barata: <strong>Aracaju/SE R$ 682,73</strong><br>Mais cara: <span class="expensive">São Paulo/SP R$ 1.018,49</span><br>Diferença de R$ 335,76 (49,2%)</p>
 <label for="ranking-search">Procura a tua cidade</label>
-<input type="search" id="ranking-search" autocomplete="off" placeholder="Ex.: Marília">
-<ol class="ranking-list" id="ranking-list"></ol>
-<p class="hint" id="ranking-meta"></p>
+<input type="search" id="ranking-search" autocomplete="off" placeholder="Ex.: Porto Alegre">
+<ol class="ranking-list" id="ranking-list">
+<li class="first" data-city="aracaju"><span class="pos">1º</span><span class="city">Aracaju/SE<small>cesta mais barata · alta de 26,88% em 12 meses</small></span><span class="total">R$ 682,73</span></li>
+<li class="" data-city="natal"><span class="pos">2º</span><span class="city">Natal/RN<small>alta de 21,43% em 12 meses</small></span><span class="total">R$ 718,11</span></li>
+<li class="" data-city="maceio"><span class="pos">3º</span><span class="city">Maceió/AL<small>alta de 26,01% em 12 meses</small></span><span class="total">R$ 720,12</span></li>
+<li class="" data-city="joao pessoa"><span class="pos">4º</span><span class="city">João Pessoa/PB<small>alta de 23,29% em 12 meses</small></span><span class="total">R$ 736,85</span></li>
+<li class="" data-city="salvador"><span class="pos">5º</span><span class="city">Salvador/BA<small>alta de 24,65% em 12 meses</small></span><span class="total">R$ 745,62</span></li>
+<li class="" data-city="recife"><span class="pos">6º</span><span class="city">Recife/PE<small>alta de 26,60% em 12 meses</small></span><span class="total">R$ 758,02</span></li>
+<li class="" data-city="teresina"><span class="pos">7º</span><span class="city">Teresina/PI<small>alta de 22,71% em 12 meses</small></span><span class="total">R$ 780,76</span></li>
+<li class="" data-city="sao luis"><span class="pos">8º</span><span class="city">São Luís/MA<small>alta de 25,07% em 12 meses</small></span><span class="total">R$ 783,98</span></li>
+<li class="" data-city="rio branco"><span class="pos">9º</span><span class="city">Rio Branco/AC<small>alta de 23,44% em 12 meses</small></span><span class="total">R$ 784,98</span></li>
+<li class="" data-city="boa vista"><span class="pos">10º</span><span class="city">Boa Vista/RR<small>alta de 17,99% em 12 meses</small></span><span class="total">R$ 789,59</span></li>
+<li class="" data-city="porto velho"><span class="pos">11º</span><span class="city">Porto Velho/RO<small>alta de 29,28% em 12 meses</small></span><span class="total">R$ 793,95</span></li>
+<li class="" data-city="macapa"><span class="pos">12º</span><span class="city">Macapá/AP<small>alta de 25,68% em 12 meses</small></span><span class="total">R$ 808,46</span></li>
+<li class="" data-city="manaus"><span class="pos">13º</span><span class="city">Manaus/AM<small>alta de 28,95% em 12 meses</small></span><span class="total">R$ 811,57</span></li>
+<li class="" data-city="belem"><span class="pos">14º</span><span class="city">Belém/PA<small>alta de 24,92% em 12 meses</small></span><span class="total">R$ 832,18</span></li>
+<li class="" data-city="brasilia"><span class="pos">15º</span><span class="city">Brasília/DF<small>alta de 24,50% em 12 meses</small></span><span class="total">R$ 875,75</span></li>
+<li class="" data-city="fortaleza"><span class="pos">16º</span><span class="city">Fortaleza/CE<small>alta de 31,15% em 12 meses</small></span><span class="total">R$ 879,55</span></li>
+<li class="" data-city="palmas"><span class="pos">17º</span><span class="city">Palmas/TO<small>alta de 30,78% em 12 meses</small></span><span class="total">R$ 879,62</span></li>
+<li class="" data-city="belo horizonte"><span class="pos">18º</span><span class="city">Belo Horizonte/MG<small>alta de 26,14% em 12 meses</small></span><span class="total">R$ 898,12</span></li>
+<li class="" data-city="goiania"><span class="pos">19º</span><span class="city">Goiânia/GO<small>alta de 25,24% em 12 meses</small></span><span class="total">R$ 898,45</span></li>
+<li class="" data-city="vitoria"><span class="pos">20º</span><span class="city">Vitória/ES<small>alta de 25,39% em 12 meses</small></span><span class="total">R$ 917,27</span></li>
+<li class="" data-city="curitiba"><span class="pos">21º</span><span class="city">Curitiba/PR<small>alta de 23,59% em 12 meses</small></span><span class="total">R$ 921,49</span></li>
+<li class="" data-city="campo grande"><span class="pos">22º</span><span class="city">Campo Grande/MS<small>alta de 19,13% em 12 meses</small></span><span class="total">R$ 928,68</span></li>
+<li class="highlight" data-city="porto alegre"><span class="pos">23º</span><span class="city">Porto Alegre/RS<small>em destaque · alta de 22,88% em 12 meses</small></span><span class="total">R$ 970,48</span></li>
+<li class="" data-city="cuiaba"><span class="pos">24º</span><span class="city">Cuiabá/MT<small>alta de 26,28% em 12 meses</small></span><span class="total">R$ 997,55</span></li>
+<li class="" data-city="florianopolis"><span class="pos">25º</span><span class="city">Florianópolis/SC<small>alta de 24,70% em 12 meses</small></span><span class="total">R$ 998,47</span></li>
+<li class="" data-city="rio de janeiro"><span class="pos">26º</span><span class="city">Rio de Janeiro/RJ<small>alta de 28,02% em 12 meses</small></span><span class="total">R$ 1.003,66</span></li>
+<li class="last" data-city="sao paulo"><span class="pos">27º</span><span class="city">São Paulo/SP<small>cesta mais cara · alta de 21,07% em 12 meses</small></span><span class="total">R$ 1.018,49</span></li>
+</ol>
+<p class="hint" id="ranking-meta">Cesta básica nas 27 capitais, novembro de 2026. Fonte: Dieese e Conab. As quantidades dos itens variam por região, conforme a metodologia da cesta, por isso a comparação entre capitais pede essa ressalva. Alta em 12 meses indicada em cada capital.</p>
 <div class="share-row">
-<a class="btn big share-wa" id="share-whatsapp" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+<a class="btn big share-wa" id="share-whatsapp" href="https://wa.me/?text=Quanto%20custa%20a%20cesta%20b%C3%A1sica%20na%20tua%20capital%3F%20Ranking%20de%20novembro%20de%202026%3A%20mais%20barata%2C%20Aracaju/SE%20R%24%20682%2C73%3B%20mais%20cara%2C%20S%C3%A3o%20Paulo/SP%20R%24%201.018%2C49.%20Diferen%C3%A7a%20de%20R%24%20335%2C76%20%2849%2C2%25%29.%20Porto%20Alegre/RS%20est%C3%A1%20em%2023%C2%BA%2C%20com%20R%24%20970%2C48.%20Fonte%3A%20Dieese%20e%20Conab%2C%20novembro%20de%202026.%20V%C3%AA%20o%20ranking%20das%2027%20capitais%3A%20https%3A//descobrepreco.com.br" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
 <button class="btn secondary" id="share-copy" type="button">Copiar texto</button>
 </div>
 <div class="msg" id="share-msg" hidden role="status"></div>
-<details class="ranking-items"><summary>O que tem na cesta</summary><ul id="ranking-items"></ul></details>
+<details class="ranking-items" id="ranking-items-wrap" hidden><summary>O que tem na cesta</summary><ul id="ranking-items"></ul></details>
 </div>
 </section>
 <h2 class="scan-title">Esse preço está bom?</h2>

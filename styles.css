@@ -143,6 +143,8 @@ video#scanner-video[hidden]{display:none}
 .ranking-list li.first .pos{color:#4ade80}
 .ranking-list li.last{border-color:var(--red);background:#2a1214}
 .ranking-list li.last .pos{color:#fca5a5}
+.ranking-list li.highlight{border-color:#facc15;background:#2a230f;box-shadow:0 0 0 1px #facc15 inset}
+.ranking-list li.highlight .pos{color:#facc15}
 .ranking-list li.found{outline:3px solid var(--focus)}
 .share-row{display:grid;gap:10px;margin-top:18px}
 .share-wa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#15803d;color:#fff!important}
