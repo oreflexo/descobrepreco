@@ -35,16 +35,10 @@
   if (!form) return;
 
   var origin = "manual";
-  var originTag = document.getElementById("origin-tag");
-  var originNames = { scan: "Origem: código escaneado", photo: "Origem: foto do produto", manual: "Origem: digitado" };
-  function setOrigin(o) {
-    origin = o;
-    if (originTag) originTag.textContent = originNames[o];
-  }
+  function setOrigin(o) { origin = o; }
   setOrigin("manual");
 
-  var codeInput = document.getElementById("f-code");
-  var nameInput = document.getElementById("f-name");
+  var productInput = document.getElementById("f-product");
   var formPanel = document.getElementById("form-panel");
   var scanPanel = document.getElementById("scan-panel");
   var photoPanel = document.getElementById("photo-panel");
@@ -76,7 +70,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof ZXing === "undefined") {
       scanError("A câmera não está disponível neste navegador. Digite o código ou o nome do produto no formulário abaixo.");
       setOrigin("manual");
-      goForm(codeInput);
+      goForm(productInput);
       return;
     }
     try {
@@ -92,7 +86,7 @@
         "scanner-video",
         function (result) {
           if (result) {
-            codeInput.value = result.getText();
+            productInput.value = result.getText();
             stopScan();
             goForm(document.getElementById("f-price"));
           }
@@ -100,17 +94,17 @@
       ).catch(function () {
         scanError("Não foi possível abrir a câmera. Verifique a permissão ou digite o código ou o nome do produto no formulário abaixo.");
         setOrigin("manual");
-        goForm(codeInput);
+        goForm(productInput);
       });
     } catch (e) {
       scanError("Não foi possível iniciar o leitor. Digite o código ou o nome do produto no formulário abaixo.");
       setOrigin("manual");
-      goForm(codeInput);
+      goForm(productInput);
     }
   });
   document.getElementById("scan-stop").addEventListener("click", function () {
     stopScan();
-    goForm(codeInput);
+    goForm(productInput);
   });
 
   /* Foto do produto. */
@@ -153,9 +147,9 @@
       photoData = data;
       preview.src = data;
       preview.hidden = false;
-      photoMsg.textContent = "Foto pronta. Confira o nome do produto e toque em Descobrir preço.";
+      photoMsg.textContent = "Foto pronta. Informe o preço que você viu, se quiser, e toque em Descobrir se está bom.";
       photoMsg.hidden = false;
-      goForm(nameInput);
+      goForm(productInput);
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
@@ -172,7 +166,7 @@
     setOrigin("manual");
     stopScan();
     show(photoPanel, false);
-    goForm(codeInput);
+    goForm(productInput);
   });
 
   /* Valor na hora e análise revisada. */
@@ -188,9 +182,11 @@
   }
   function readForm() {
     var priceRaw = document.getElementById("f-price").value.trim().replace(/\./g, "").replace(",", ".");
+    var product = productInput.value.trim();
+    var isCode = /^[0-9]{8,14}$/.test(product.replace(/[\s-]/g, ""));
     return {
-      code: codeInput.value.trim(),
-      name: nameInput.value.trim(),
+      code: isCode ? product.replace(/[\s-]/g, "") : "",
+      name: isCode ? "" : product,
       priceRaw: priceRaw,
       price: priceRaw ? Number(priceRaw) : null,
       store: document.getElementById("f-store").value.trim(),
@@ -203,7 +199,7 @@
     if (!d.code && !d.name && !photoData) return "Informe o código, o nome ou uma foto do produto.";
     if (d.priceRaw && (isNaN(d.price) || d.price <= 0)) return "Confira o preço visto, usando só números, por exemplo 199,90.";
     if (needContact && !d.contact) return "Para a análise revisada, informe um e-mail ou WhatsApp.";
-    if (!d.accepted) return "Para continuar, aceite a política de privacidade.";
+    if (needContact && !d.accepted) return "Para pedir a análise, aceite a política de privacidade.";
     return null;
   }
   function money(v) {
@@ -216,7 +212,7 @@
   }
   var loadingTimer = null;
   function showLoading() {
-    var msgs = ["Identificando o produto...", "Pesquisando preços em lojas brasileiras...", "Conferindo as fontes..."];
+    var msgs = ["Identificando o produto...", "Consultando bases abertas...", "Conferindo as fontes..."];
     var i = 0;
     resultPanel.className = "msg info";
     resultPanel.innerHTML = "<strong>" + msgs[0] + "</strong>";
@@ -228,30 +224,32 @@
     }, 3500);
   }
   function stopLoading() { if (loadingTimer) clearInterval(loadingTimer); loadingTimer = null; }
+  function showReview() { var b=document.getElementById("review-box"); if(b) b.hidden=false; }
   function renderResult(r, d) {
     stopLoading();
     var when = r.checked_at ? new Date(r.checked_at).toLocaleString("pt-BR") : new Date().toLocaleString("pt-BR");
     if (!r.identified || r.lowest_price == null) {
       resultPanel.className = "msg info";
-      resultPanel.innerHTML = "<strong>Não encontramos preço confiável agora.</strong>" +
+      resultPanel.innerHTML = '<div class="verdict v-sem">Sem base ainda</div>' +
         (r.product_name ? "<p>Produto identificado: " + esc(r.product_name) + ".</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
-        "<p>Complete o nome e o modelo, tente de novo ou peça a análise revisada abaixo. Consulta em " + esc(when) + ".</p>" +
+        "<p>Ainda não há preço registrado para comparar. Peça a análise revisada abaixo, já preenchida. Consulta em " + esc(when) + ".</p>" +
         (r.sources_used && r.sources_used.length ? "<p>Fontes consultadas: " + esc(r.sources_used.join(", ")) + ".</p>" : "");
       resultPanel.hidden = false;
+      showReview();
+      resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    var verdictNames = { bom: "Preço bom", normal: "Preço normal", caro: "Preço caro", sem_base: "Sem comparação" };
-    var html = "<strong>" + esc(r.product_name || "Produto identificado") + "</strong>";
+    var verdictNames = { bom: "Está bom", normal: "Está normal", caro: "Está caro", sem_base: "Sem comparação ainda" };
+    var verdictClass = { bom: "v-bom", normal: "v-normal", caro: "v-caro", sem_base: "v-sem" };
+    var html = '<div class="verdict ' + (verdictClass[r.verdict] || "v-sem") + '">' + esc(verdictNames[r.verdict] || "Sem comparação ainda") + "</div>";
+    html += "<strong>" + esc(r.product_name || "Produto identificado") + "</strong>";
+    if (d.price != null) html += "<p>Preço que você viu: <strong>" + money(d.price) + "</strong>.</p>";
     if (r.description) html += "<p>" + esc(r.description) + "</p>";
-    html += "<p>Menor preço encontrado: <strong>" + money(r.lowest_price) + "</strong>";
+    html += "<p>Menor preço registrado: <strong>" + money(r.lowest_price) + "</strong>";
     if (r.best_store) html += " em " + esc(r.best_store);
     html += ".</p>";
     if (r.average_price != null) html += "<p>Preço médio encontrado: <strong>" + money(r.average_price) + "</strong>.</p>";
-    if (d.price != null && r.verdict && r.verdict !== "sem_base") {
-      html += "<p>Você viu " + money(d.price) + ": <strong>" + verdictNames[r.verdict] + "</strong>.";
-      if (r.verdict_reason) html += " " + esc(r.verdict_reason);
-      html += "</p>";
-    }
+    if (r.verdict_reason) html += "<p>" + esc(r.verdict_reason) + "</p>";
     if (r.best_url) html += '<p><a href="' + esc(r.best_url) + '" target="_blank" rel="noopener">Ver na loja</a></p>';
     if (r.offers && r.offers.length) {
       html += "<p>Ofertas encontradas, da menor para a maior:</p><ul>";
@@ -277,16 +275,17 @@
     } else {
       html += "<p>Consulta em " + esc(when) + ".</p>";
     }
-    html += "<p>Preços mudam e podem não incluir frete. Confira na loja. Quer a conferência completa? Informe um contato e peça a análise revisada.</p>";
+    html += "<p>Preços registrados podem mudar. Confira na loja.</p>";
     resultPanel.className = "msg ok";
     resultPanel.innerHTML = html;
     resultPanel.hidden = false;
+    showReview();
     resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function renderInstantError(text) {
     stopLoading();
     resultPanel.className = "msg err";
-    resultPanel.innerHTML = "<strong>Não deu para consultar agora.</strong><p>" + esc(text) + "</p><p>Toque em Descobrir preço para tentar de novo ou peça a análise revisada abaixo.</p>";
+    resultPanel.innerHTML = "<strong>Não deu para consultar agora.</strong><p>" + esc(text) + "</p><p>Toque em Descobrir se está bom para tentar de novo ou peça a análise revisada abaixo.</p>";
     resultPanel.hidden = false;
     resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -324,7 +323,7 @@
       renderInstantError(e.message || "Confira a conexão e tente de novo.");
     }).finally(function () {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Descobrir preço";
+      submitBtn.textContent = "Descobrir se está bom";
     });
   });
 

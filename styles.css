@@ -69,3 +69,34 @@ footer.site a{color:var(--muted);padding:6px 2px}
 footer.site .berau-credit{margin-top:14px;font-size:.95rem}
 footer.site .berau-credit span{color:var(--red);font-weight:700}
 footer.site .berau-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Home rápida, celular primeiro */
+body.home header.site{padding:14px 0 0}
+body.home header.site img.logo{width:min(210px,58vw)}
+body.home main{padding-top:6px}
+.wrap.narrow{max-width:560px}
+body.home h1{font-size:clamp(30px,8vw,40px);margin:8px 0 4px}
+body.home .lead{font-size:17px}
+.scan-hero{display:block;width:100%;min-height:84px;margin:20px 0 12px;border:0;border-radius:18px;background:var(--red);color:#fff;font:inherit;font-size:24px;font-weight:800;cursor:pointer}
+.scan-hero span{font-size:30px;vertical-align:-3px;margin-right:8px}
+.scan-hero:hover{background:var(--red-dark)}
+.alt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alt{min-height:60px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:10px 6px}
+.alt:hover{border-color:var(--red)}
+body.home .panel{padding:18px 16px;margin:16px 0}
+body.home label{margin-top:12px}
+.optional{color:var(--muted);font-weight:400;font-size:14px}
+.price-wrap{display:flex;align-items:center;gap:8px;background:#0f0f10;border:1px solid var(--border);border-radius:10px;padding:0 14px}
+.price-wrap span{font-weight:700;color:var(--muted)}
+.price-wrap input{border:0!important;background:transparent!important;padding:16px 0!important;font-size:22px!important;font-weight:700}
+.btn.big{min-height:68px;font-size:21px;border-radius:16px}
+.btn.secondary.wide{width:100%}
+.honest{color:var(--muted);font-size:14px;text-align:center;margin-top:16px}
+.verdict{font-size:34px;font-weight:900;line-height:1.1;text-align:center;padding:14px 8px;border-radius:14px;margin-bottom:14px}
+.v-bom{background:#14532d;color:#bbf7d0}
+.v-normal{background:#713f12;color:#fde68a}
+.v-caro{background:#7f1d1d;color:#fecaca}
+.v-sem{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+#review-box{margin-top:22px;border-top:1px solid var(--border);padding-top:6px}
+#review-box h2{font-size:20px;margin:14px 0 4px}
+@media(max-width:380px){.alt-row{grid-template-columns:1fr}.scan-hero{font-size:22px}}

@@ -15,32 +15,28 @@
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
 </head>
-<body>
+<body class="home">
 <header class="site"><div class="wrap">
 <a href="index.html"><img class="logo" src="logo.png" alt="Descobre Preço"></a>
-<nav class="top" aria-label="Principal"><a href="index.html" aria-current="page">Início</a><a href="como-funciona.html">Como funciona</a><a href="sobre.html">Sobre</a><a href="contato.html">Contato</a></nav>
 </div></header>
-<main><div class="wrap">
-<h1>Descubra se o preço está bom antes de comprar</h1>
-<p class="lead">Escaneie o código, fotografe o produto ou digite o nome e identifique o produto na hora e veja preços registrados em bases abertas quando houver. Para o comparativo completo de lojas, peça a análise revisada.</p>
+<main><div class="wrap narrow">
+<h1>Esse preço está bom?</h1>
+<p class="lead">Escaneie o código do produto e descubra na hora.</p>
 
-<div class="entries">
-<button class="entry" id="entry-scan" type="button"><span class="icon" aria-hidden="true">▦</span>Escanear QR ou código de barras<small>Aponte a câmera para o código do produto</small></button>
-<button class="entry" id="entry-photo" type="button"><span class="icon" aria-hidden="true">◎</span>Fotografar produto<small>Tire uma foto ou escolha da galeria</small></button>
-<button class="entry" id="entry-manual" type="button"><span class="icon" aria-hidden="true">⌨</span>Digitar código ou nome<small>Se a câmera não funcionar ou você preferir</small></button>
+<button class="scan-hero" id="entry-scan" type="button"><span aria-hidden="true">▦</span> Escanear código</button>
+<div class="alt-row">
+<button class="alt" id="entry-photo" type="button">◎ Fotografar produto</button>
+<button class="alt" id="entry-manual" type="button">⌨ Digitar nome ou código</button>
 </div>
 
 <section class="panel" id="scan-panel" hidden aria-label="Leitor de código">
-<h2 style="margin-top:0">Aponte para o código</h2>
 <video id="scanner-video" playsinline muted aria-label="Imagem da câmera para leitura do código"></video>
-<p class="hint">Funciona com QR Code, código de barras EAN e UPC, Code 128, Data Matrix e Aztec. A câmera só é usada nesta leitura e nenhuma imagem dela é enviada.</p>
+<p class="hint">Aponte para o código de barras ou QR Code. A câmera só é usada nesta leitura.</p>
 <div class="msg err" id="scan-msg" hidden role="alert"></div>
 <button class="btn secondary" id="scan-stop" type="button">Parar e digitar</button>
 </section>
 
 <section class="panel" id="photo-panel" hidden aria-label="Foto do produto">
-<h2 style="margin-top:0">Foto do produto</h2>
-<p>Mostre o produto e, se der, o nome e o modelo na embalagem. A foto serve só para identificar o produto.</p>
 <input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
 <input type="file" id="gallery-input" accept="image/*" hidden>
 <button class="btn secondary" id="photo-take" type="button">Tirar foto</button>
@@ -49,54 +45,34 @@
 <div class="msg info" id="photo-msg" hidden role="status"></div>
 </section>
 
-<section class="panel" id="form-panel" aria-label="Pedido de análise">
-<h2 style="margin-top:0">Descobrir o preço</h2>
-<span class="origin-tag" id="origin-tag">Origem: digitado</span>
+<section class="panel" id="form-panel" aria-label="Descobrir se o preço está bom">
 <form id="request-form" novalidate>
-<label for="f-code">Código do produto</label>
-<input type="text" id="f-code" inputmode="numeric" autocomplete="off" placeholder="Ex.: 7891234567890">
-<p class="hint">Preenchido automaticamente quando você escaneia. Pode deixar vazio se informar o nome ou a foto.</p>
-<label for="f-name">Nome do produto</label>
-<input type="text" id="f-name" autocomplete="off" placeholder="Ex.: fone de ouvido Bluetooth modelo X">
-<p class="hint">Se enviou foto, confira e complete o nome e o modelo aqui.</p>
-<label for="f-price">Preço que você viu, em reais</label>
-<input type="text" id="f-price" inputmode="decimal" autocomplete="off" placeholder="Ex.: 199,90">
-<label for="f-store">Onde você viu esse preço</label>
-<input type="text" id="f-store" autocomplete="off" placeholder="Nome da loja ou do site">
-<label>Para quando você precisa decidir</label>
+<label for="f-product">Produto ou código</label>
+<input type="text" id="f-product" autocomplete="off" placeholder="Ex.: leite condensado Moça 395g">
+<label for="f-price">Preço que você viu <span class="optional">opcional</span></label>
+<div class="price-wrap"><span>R$</span><input type="text" id="f-price" inputmode="decimal" autocomplete="off" placeholder="11,90"></div>
+<button class="btn big" id="submit-btn" type="submit">Descobrir se está bom</button>
+<div class="msg" id="form-msg" hidden role="status"></div>
+</form>
+<div class="msg info" id="result-panel" hidden role="status" aria-live="polite"></div>
+<div id="review-box" hidden>
+<h2>Quer o comparativo completo?</h2>
+<p class="hint">Pedimos a análise revisada com lojas, fonte e data. Contato só para receber a resposta.</p>
+<label for="f-store">Onde você viu <span class="optional">opcional</span></label>
+<input type="text" id="f-store" autocomplete="off" placeholder="Nome do mercado ou da loja">
+<label>Para quando precisa decidir</label>
 <div class="radio-row" role="radiogroup" aria-label="Urgência">
 <label><input type="radio" name="urgency" value="hoje"> Hoje</label>
 <label><input type="radio" name="urgency" value="semana"> Nesta semana</label>
 <label><input type="radio" name="urgency" value="sem_pressa" checked> Sem pressa</label>
 </div>
-<label for="f-contact">E-mail ou WhatsApp para a análise revisada, opcional</label>
-<p class="hint">Para identificar na hora não precisa contato. Informe só se quiser receber a análise revisada depois.</p>
+<label for="f-contact">E-mail ou WhatsApp</label>
 <input type="text" id="f-contact" autocomplete="email" placeholder="seu@email.com ou (51) 99999-9999">
-<label class="check"><input type="checkbox" id="f-privacy"><span>Li e aceito a <a href="privacidade.html">política de privacidade</a>. Entendo que a foto é usada só para identificar o produto e que o contato, se informado, é usado só para enviar a análise revisada.</span></label>
-<button class="btn" id="submit-btn" type="submit">Descobrir preço</button>
-<button class="btn secondary" id="review-btn" type="button">Pedir análise revisada</button>
-<div class="msg" id="form-msg" hidden role="status"></div>
-</form>
-<div class="msg info" id="result-panel" hidden role="status" aria-live="polite"></div>
-</section>
-
-<h2>Como funciona</h2>
-<div class="steps">
-<div class="step"><span class="num">1</span><h3>Você mostra o produto</h3><p>Escaneando o código, fotografando ou digitando, junto com o preço que viu e onde viu.</p></div>
-<div class="step"><span class="num">2</span><h3>Identificação na hora</h3><p>Consultamos bases abertas pelo código e mostramos o produto e preços registrados quando existirem, com fonte e data. Sem base, dizemos que não encontramos, sem inventar.</p></div>
-<div class="step"><span class="num">3</span><h3>Revisão se você quiser</h3><p>Peça a análise revisada e receba no contato informado a conferência completa, com frete, Pix e se vale esperar.</p></div>
+<label class="check"><input type="checkbox" id="f-privacy"><span>Aceito a <a href="privacidade.html">política de privacidade</a>. A foto e o contato são usados só para a análise.</span></label>
+<button class="btn secondary wide" id="review-btn" type="button">Pedir análise revisada</button>
 </div>
-
-<h2>O que você vê</h2>
-<ul>
-<li>Veredito direto: preço bom, normal ou caro para aquele produto.</li>
-<li>Menor preço encontrado em loja confiável, com link da oferta quando houver.</li>
-<li>Faixa de preço normal, quando houver base suficiente para afirmar.</li>
-<li>Se vale esperar uma promoção ou se o preço atual já está no ponto.</li>
-<li>Cuidados que mudam a conta: frete, preço no Pix, parcelamento e prazo de entrega.</li>
-<li>Fonte e data de cada preço citado, para você conferir.</li>
-</ul>
-<p>Estamos em fase de teste, sem cobrança. Nesta fase usamos bases abertas gratuitas para identificar e mostrar preços registrados. O comparativo completo de lojas vem na análise revisada, cujo tempo varia com a fila. <a href="como-funciona.html">Veja como funciona em detalhe</a>.</p>
+<p class="honest">Usamos bases abertas gratuitas: identificamos na hora e mostramos preços registrados quando houver. O comparativo completo vem na análise revisada.</p>
+</section>
 </div></main>
 <footer class="site"><div class="wrap">
 <nav aria-label="Institucional">
