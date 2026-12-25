@@ -235,7 +235,8 @@
       resultPanel.className = "msg info";
       resultPanel.innerHTML = "<strong>Não encontramos preço confiável agora.</strong>" +
         (r.product_name ? "<p>Produto identificado: " + esc(r.product_name) + ".</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
-        "<p>Complete o nome e o modelo, tente de novo ou peça a análise revisada abaixo. Consulta em " + esc(when) + ".</p>";
+        "<p>Complete o nome e o modelo, tente de novo ou peça a análise revisada abaixo. Consulta em " + esc(when) + ".</p>" +
+        (r.sources_used && r.sources_used.length ? "<p>Fontes consultadas: " + esc(r.sources_used.join(", ")) + ".</p>" : "");
       resultPanel.hidden = false;
       return;
     }
@@ -252,6 +253,21 @@
       html += "</p>";
     }
     if (r.best_url) html += '<p><a href="' + esc(r.best_url) + '" target="_blank" rel="noopener">Ver na loja</a></p>';
+    if (r.offers && r.offers.length) {
+      html += "<p>Ofertas encontradas, da menor para a maior:</p><ul>";
+      r.offers.forEach(function (o) {
+        html += "<li><strong>" + money(o.price) + "</strong> em " + esc(o.store);
+        if (o.title) html += ", " + esc(o.title);
+        if (o.date) html += " (preço registrado em " + esc(o.date) + ")";
+        if (o.url) html += ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener">ver oferta</a>';
+        html += "</li>";
+      });
+      html += "</ul>";
+    }
+    if (r.sources_used && r.sources_used.length) {
+      var sourceNames = { busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices" };
+      html += "<p>Fontes consultadas: " + r.sources_used.map(function (s) { return sourceNames[s] || s; }).join(", ") + ".</p>";
+    }
     if (r.sources && r.sources.length) {
       html += "<p>Fontes consultadas em " + esc(when) + ":</p><ul>";
       r.sources.forEach(function (src) {
