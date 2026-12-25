@@ -65,3 +65,7 @@ footer.site a{color:var(--muted);padding:6px 2px}
 #review-btn{width:100%}
 #result-panel ul{margin:6px 0;padding-left:20px}
 #result-panel p{margin:8px 0}
+
+footer.site .berau-credit{margin-top:14px;font-size:.95rem}
+footer.site .berau-credit span{color:var(--red);font-weight:700}
+footer.site .berau-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
