@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Descubra se o preço está bom | Descobre Preço</title>
-<meta name="description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e receba uma análise de preço assistida e revisada, com fonte e data.">
+<meta name="description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e veja o valor na hora, com fontes, e peça análise revisada se quiser.">
 <link rel="canonical" href="https://descobrepreco.com.br/">
 <meta property="og:title" content="Descubra se o preço está bom | Descobre Preço">
-<meta property="og:description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e receba uma análise de preço assistida e revisada, com fonte e data.">
+<meta property="og:description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e veja o valor na hora, com fontes, e peça análise revisada se quiser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://descobrepreco.com.br/">
 <meta property="og:image" content="https://descobrepreco.com.br/logo.png">
@@ -22,7 +22,7 @@
 </div></header>
 <main><div class="wrap">
 <h1>Descubra se o preço está bom antes de comprar</h1>
-<p class="lead">Escaneie o código, fotografe o produto ou digite o nome. A análise é assistida e revisada, e a devolutiva mostra veredito, menor preço encontrado, loja, fonte e data da conferência.</p>
+<p class="lead">Escaneie o código, fotografe o produto ou digite o nome e veja o valor na hora, com menor preço, preço médio, melhor loja e fontes. Se quiser, peça também a análise revisada.</p>
 
 <div class="entries">
 <button class="entry" id="entry-scan" type="button"><span class="icon" aria-hidden="true">▦</span>Escanear QR ou código de barras<small>Aponte a câmera para o código do produto</small></button>
@@ -50,7 +50,7 @@
 </section>
 
 <section class="panel" id="form-panel" aria-label="Pedido de análise">
-<h2 style="margin-top:0">Pedir análise</h2>
+<h2 style="margin-top:0">Descobrir o preço</h2>
 <span class="origin-tag" id="origin-tag">Origem: digitado</span>
 <form id="request-form" novalidate>
 <label for="f-code">Código do produto</label>
@@ -69,22 +69,25 @@
 <label><input type="radio" name="urgency" value="semana"> Nesta semana</label>
 <label><input type="radio" name="urgency" value="sem_pressa" checked> Sem pressa</label>
 </div>
-<label for="f-contact">E-mail ou WhatsApp para a devolutiva</label>
+<label for="f-contact">E-mail ou WhatsApp para a análise revisada, opcional</label>
+<p class="hint">Para ver o valor na hora não precisa contato. Informe só se quiser receber a análise revisada depois.</p>
 <input type="text" id="f-contact" autocomplete="email" placeholder="seu@email.com ou (51) 99999-9999">
-<label class="check"><input type="checkbox" id="f-privacy"><span>Li e aceito a <a href="privacidade.html">política de privacidade</a>. Entendo que a foto e o contato são usados só para identificar o produto e enviar a análise.</span></label>
-<button class="btn" id="submit-btn" type="submit">Pedir análise do preço</button>
+<label class="check"><input type="checkbox" id="f-privacy"><span>Li e aceito a <a href="privacidade.html">política de privacidade</a>. Entendo que a foto é usada só para identificar o produto e que o contato, se informado, é usado só para enviar a análise revisada.</span></label>
+<button class="btn" id="submit-btn" type="submit">Descobrir preço</button>
+<button class="btn secondary" id="review-btn" type="button">Pedir análise revisada</button>
 <div class="msg" id="form-msg" hidden role="status"></div>
 </form>
+<div class="msg info" id="result-panel" hidden role="status" aria-live="polite"></div>
 </section>
 
 <h2>Como funciona</h2>
 <div class="steps">
 <div class="step"><span class="num">1</span><h3>Você mostra o produto</h3><p>Escaneando o código, fotografando ou digitando, junto com o preço que viu e onde viu.</p></div>
-<div class="step"><span class="num">2</span><h3>A análise é conferida</h3><p>O preço é pesquisado e revisado antes do envio. Nada de veredito automático e nenhum preço inventado.</p></div>
-<div class="step"><span class="num">3</span><h3>Você recebe a devolutiva</h3><p>No contato informado, com veredito, menor preço encontrado, loja, fonte e data da conferência.</p></div>
+<div class="step"><span class="num">2</span><h3>O valor aparece na hora</h3><p>Pesquisamos preços atuais em lojas brasileiras e mostramos menor preço, média e fontes na tela. Sem base confiável, dizemos que não encontramos, sem inventar.</p></div>
+<div class="step"><span class="num">3</span><h3>Revisão se você quiser</h3><p>Peça a análise revisada e receba no contato informado a conferência completa, com frete, Pix e se vale esperar.</p></div>
 </div>
 
-<h2>O que a devolutiva traz</h2>
+<h2>O que você vê na hora</h2>
 <ul>
 <li>Veredito direto: preço bom, normal ou caro para aquele produto.</li>
 <li>Menor preço encontrado em loja confiável, com link da oferta quando houver.</li>
@@ -93,13 +96,13 @@
 <li>Cuidados que mudam a conta: frete, preço no Pix, parcelamento e prazo de entrega.</li>
 <li>Fonte e data de cada preço citado, para você conferir.</li>
 </ul>
-<p>Estamos em fase de teste do analisador manual assistido, sem cobrança. O tempo de resposta varia com a fila e com a dificuldade de identificar o produto, por isso não prometemos prazo fixo. <a href="como-funciona.html">Veja como funciona em detalhe</a>.</p>
+<p>Estamos em fase de teste, sem cobrança. O valor na hora vem de preços encontrados em lojas brasileiras no momento da consulta, com fontes para você conferir. A análise revisada é opcional e o tempo dela varia com a fila. <a href="como-funciona.html">Veja como funciona em detalhe</a>.</p>
 </div></main>
 <footer class="site"><div class="wrap">
 <nav aria-label="Institucional">
 <a href="sobre.html">Sobre</a><a href="como-funciona.html">Como funciona</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a><a href="contato.html">Contato</a>
 </nav>
-<p>Descobre Preço. Análise de preço assistida e revisada, com fonte e data. Preços mudam, confira sempre na loja antes de comprar.</p>
+<p>Descobre Preço. Valor na hora com fontes e análise revisada opcional. Preços mudam, confira sempre na loja antes de comprar.</p>
 </div></footer>
 <div id="consent" hidden role="dialog" aria-label="Consentimento de cookies">
 <p>Usamos medição de audiência para entender o uso do site. Ela só é ativada se você aceitar. Sem aceite, nada é medido.</p>

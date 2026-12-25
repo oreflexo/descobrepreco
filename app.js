@@ -153,7 +153,7 @@
       photoData = data;
       preview.src = data;
       preview.hidden = false;
-      photoMsg.textContent = "Foto pronta. Confira o nome do produto no formulário e envie o pedido.";
+      photoMsg.textContent = "Foto pronta. Confira o nome do produto e toque em Descobrir preço.";
       photoMsg.hidden = false;
       goForm(nameInput);
     };
@@ -175,43 +175,149 @@
     goForm(codeInput);
   });
 
-  /* Envio. */
+  /* Valor na hora e análise revisada. */
   var submitBtn = document.getElementById("submit-btn");
+  var reviewBtn = document.getElementById("review-btn");
   var formMsg = document.getElementById("form-msg");
+  var resultPanel = document.getElementById("result-panel");
   function formError(text) {
     formMsg.className = "msg err";
     formMsg.textContent = text;
     formMsg.hidden = false;
     formMsg.scrollIntoView({ behavior: "smooth", block: "center" });
   }
+  function readForm() {
+    var priceRaw = document.getElementById("f-price").value.trim().replace(/\./g, "").replace(",", ".");
+    return {
+      code: codeInput.value.trim(),
+      name: nameInput.value.trim(),
+      priceRaw: priceRaw,
+      price: priceRaw ? Number(priceRaw) : null,
+      store: document.getElementById("f-store").value.trim(),
+      urgency: (form.querySelector('input[name="urgency"]:checked') || {}).value || "sem_pressa",
+      contact: document.getElementById("f-contact").value.trim(),
+      accepted: document.getElementById("f-privacy").checked
+    };
+  }
+  function validate(d, needContact) {
+    if (!d.code && !d.name && !photoData) return "Informe o código, o nome ou uma foto do produto.";
+    if (d.priceRaw && (isNaN(d.price) || d.price <= 0)) return "Confira o preço visto, usando só números, por exemplo 199,90.";
+    if (needContact && !d.contact) return "Para a análise revisada, informe um e-mail ou WhatsApp.";
+    if (!d.accepted) return "Para continuar, aceite a política de privacidade.";
+    return null;
+  }
+  function money(v) {
+    return v == null ? null : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var loadingTimer = null;
+  function showLoading() {
+    var msgs = ["Identificando o produto...", "Pesquisando preços em lojas brasileiras...", "Conferindo as fontes..."];
+    var i = 0;
+    resultPanel.className = "msg info";
+    resultPanel.innerHTML = "<strong>" + msgs[0] + "</strong>";
+    resultPanel.hidden = false;
+    resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    loadingTimer = setInterval(function () {
+      i = Math.min(i + 1, msgs.length - 1);
+      resultPanel.innerHTML = "<strong>" + msgs[i] + "</strong>";
+    }, 3500);
+  }
+  function stopLoading() { if (loadingTimer) clearInterval(loadingTimer); loadingTimer = null; }
+  function renderResult(r, d) {
+    stopLoading();
+    var when = r.checked_at ? new Date(r.checked_at).toLocaleString("pt-BR") : new Date().toLocaleString("pt-BR");
+    if (!r.identified || r.lowest_price == null) {
+      resultPanel.className = "msg info";
+      resultPanel.innerHTML = "<strong>Não encontramos preço confiável agora.</strong>" +
+        (r.product_name ? "<p>Produto identificado: " + esc(r.product_name) + ".</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
+        "<p>Complete o nome e o modelo, tente de novo ou peça a análise revisada abaixo. Consulta em " + esc(when) + ".</p>";
+      resultPanel.hidden = false;
+      return;
+    }
+    var verdictNames = { bom: "Preço bom", normal: "Preço normal", caro: "Preço caro", sem_base: "Sem comparação" };
+    var html = "<strong>" + esc(r.product_name || "Produto identificado") + "</strong>";
+    if (r.description) html += "<p>" + esc(r.description) + "</p>";
+    html += "<p>Menor preço encontrado: <strong>" + money(r.lowest_price) + "</strong>";
+    if (r.best_store) html += " em " + esc(r.best_store);
+    html += ".</p>";
+    if (r.average_price != null) html += "<p>Preço médio encontrado: <strong>" + money(r.average_price) + "</strong>.</p>";
+    if (d.price != null && r.verdict && r.verdict !== "sem_base") {
+      html += "<p>Você viu " + money(d.price) + ": <strong>" + verdictNames[r.verdict] + "</strong>.";
+      if (r.verdict_reason) html += " " + esc(r.verdict_reason);
+      html += "</p>";
+    }
+    if (r.best_url) html += '<p><a href="' + esc(r.best_url) + '" target="_blank" rel="noopener">Ver na loja</a></p>';
+    if (r.sources && r.sources.length) {
+      html += "<p>Fontes consultadas em " + esc(when) + ":</p><ul>";
+      r.sources.forEach(function (src) {
+        html += '<li><a href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.title || src.url) + "</a></li>";
+      });
+      html += "</ul>";
+    } else {
+      html += "<p>Consulta em " + esc(when) + ".</p>";
+    }
+    html += "<p>Preços mudam e podem não incluir frete. Confira na loja. Quer a conferência completa? Informe um contato e peça a análise revisada.</p>";
+    resultPanel.className = "msg ok";
+    resultPanel.innerHTML = html;
+    resultPanel.hidden = false;
+    resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function renderInstantError(text) {
+    stopLoading();
+    resultPanel.className = "msg err";
+    resultPanel.innerHTML = "<strong>Não deu para consultar agora.</strong><p>" + esc(text) + "</p><p>Toque em Descobrir preço para tentar de novo ou peça a análise revisada abaixo.</p>";
+    resultPanel.hidden = false;
+    resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var code = codeInput.value.trim();
-    var name = nameInput.value.trim();
-    var priceRaw = document.getElementById("f-price").value.trim().replace(/\./g, "").replace(",", ".");
-    var price = priceRaw ? Number(priceRaw) : null;
-    var store = document.getElementById("f-store").value.trim();
-    var urgencyEl = form.querySelector('input[name="urgency"]:checked');
-    var contact = document.getElementById("f-contact").value.trim();
-    var accepted = document.getElementById("f-privacy").checked;
-
-    if (!code && !name && !photoData) return formError("Informe o código, o nome ou uma foto do produto para a análise começar.");
-    if (priceRaw && (isNaN(price) || price <= 0)) return formError("Confira o preço visto, usando só números, por exemplo 199,90.");
-    if (!contact) return formError("Informe um e-mail ou WhatsApp para receber a devolutiva.");
-    if (!accepted) return formError("Para enviar, aceite a política de privacidade.");
-
-    var payload = {
-      origin: origin,
-      code: code || null,
-      product_name: name || null,
-      price_seen: price,
-      store_seen: store || null,
-      urgency: urgencyEl ? urgencyEl.value : "sem_pressa",
-      contact: contact,
-      photo_data: photoData
-    };
+    var d = readForm();
+    var err = validate(d, false);
+    if (err) return formError(err);
+    formMsg.hidden = true;
     submitBtn.disabled = true;
-    submitBtn.textContent = "Enviando...";
+    submitBtn.textContent = "Consultando...";
+    showLoading();
+    fetch(cfg.supabaseUrl + "/functions/v1/descobre-price", {
+      method: "POST",
+      headers: {
+        "apikey": cfg.supabaseAnonKey,
+        "Authorization": "Bearer " + cfg.supabaseAnonKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        code: d.code || null,
+        product_name: d.name || null,
+        photo_data: photoData,
+        price_seen: d.price
+      })
+    }).then(function (resp) {
+      return resp.json().catch(function () { return {}; }).then(function (body) {
+        if (!resp.ok) throw new Error(body.error || "A consulta falhou agora.");
+        return body;
+      });
+    }).then(function (r) {
+      renderResult(r, d);
+    }).catch(function (e) {
+      renderInstantError(e.message || "Confira a conexão e tente de novo.");
+    }).finally(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Descobrir preço";
+    });
+  });
+
+  if (reviewBtn) reviewBtn.addEventListener("click", function () {
+    var d = readForm();
+    var err = validate(d, true);
+    if (err) return formError(err);
+    reviewBtn.disabled = true;
+    reviewBtn.textContent = "Enviando...";
     fetch(cfg.supabaseUrl + "/rest/v1/descobre_requests", {
       method: "POST",
       headers: {
@@ -220,22 +326,27 @@
         "Content-Type": "application/json",
         "Prefer": "return=minimal"
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        origin: origin,
+        code: d.code || null,
+        product_name: d.name || null,
+        price_seen: d.price,
+        store_seen: d.store || null,
+        urgency: d.urgency,
+        contact: d.contact,
+        photo_data: photoData
+      })
     }).then(function (resp) {
       if (!resp.ok) throw new Error("http " + resp.status);
       formMsg.className = "msg ok";
-      formMsg.innerHTML = "<strong>Pedido recebido.</strong> A análise é assistida e revisada antes do envio: você recebe no contato informado o veredito, bom, normal ou caro, o menor preço encontrado, a loja, a fonte e a data da conferência. Não prometemos prazo fixo, o tempo varia com a fila e com a dificuldade de identificar o produto.";
+      formMsg.innerHTML = "<strong>Pedido de análise revisada recebido.</strong> Você recebe no contato informado a conferência completa, com veredito, menor preço, loja, fonte e data. Não prometemos prazo fixo.";
       formMsg.hidden = false;
-      form.reset();
-      photoData = null;
-      preview.hidden = true;
-      setOrigin("manual");
       formMsg.scrollIntoView({ behavior: "smooth", block: "center" });
     }).catch(function () {
       formError("Não foi possível enviar agora. Seus dados continuam preenchidos, confira a conexão e tente de novo.");
     }).finally(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Pedir análise do preço";
+      reviewBtn.disabled = false;
+      reviewBtn.textContent = "Pedir análise revisada";
     });
   });
 })();
