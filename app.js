@@ -19,10 +19,11 @@
   var choice = null;
   try { choice = localStorage.getItem("dp-consent"); } catch (e) {}
   if (choice === "accepted") loadGA();
-  else if (choice !== "rejected" && consentBox) consentBox.hidden = false;
+  else if (choice !== "rejected" && consentBox) { consentBox.hidden = false; document.body.classList.add("consent-open"); }
   function setChoice(v) {
     try { localStorage.setItem("dp-consent", v); } catch (e) {}
     if (consentBox) consentBox.hidden = true;
+    document.body.classList.remove("consent-open");
     if (v === "accepted") loadGA();
   }
   var btnA = document.getElementById("consent-accept");
@@ -58,19 +59,29 @@
     if (reader) { try { reader.reset(); } catch (e) {} reader = null; }
     show(scanPanel, false);
   }
+  var scanVideo = document.getElementById("scanner-video");
+  var scanActions = document.getElementById("scan-actions");
+  var scanStopBtn = document.getElementById("scan-stop");
   function scanError(text) {
+    if (reader) { try { reader.reset(); } catch (e) {} reader = null; }
+    if (scanVideo) scanVideo.hidden = true;
     if (scanMsg) { scanMsg.textContent = text; scanMsg.hidden = false; }
+    if (scanActions) scanActions.hidden = false;
+    if (scanStopBtn) scanStopBtn.hidden = true;
+    scanPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  document.getElementById("entry-scan").addEventListener("click", function () {
+  function startScan() {
     setOrigin("scan");
     show(photoPanel, false);
     show(scanPanel, true);
     if (scanMsg) scanMsg.hidden = true;
+    if (scanActions) scanActions.hidden = true;
+    if (scanStopBtn) scanStopBtn.hidden = false;
+    if (scanVideo) scanVideo.hidden = false;
     scanPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof ZXing === "undefined") {
-      scanError("A câmera não está disponível neste navegador. Digite o código ou o nome do produto no formulário abaixo.");
+      scanError("A câmera não está disponível neste navegador. Toque em Digitar e informe o código ou o nome do produto.");
       setOrigin("manual");
-      goForm(productInput);
       return;
     }
     try {
@@ -92,15 +103,19 @@
           }
         }
       ).catch(function () {
-        scanError("Não foi possível abrir a câmera. Verifique a permissão ou digite o código ou o nome do produto no formulário abaixo.");
+        scanError("Não foi possível abrir a câmera. Verifique a permissão e toque em Tentar de novo, ou toque em Digitar.");
         setOrigin("manual");
-        goForm(productInput);
       });
     } catch (e) {
-      scanError("Não foi possível iniciar o leitor. Digite o código ou o nome do produto no formulário abaixo.");
+      scanError("Não foi possível iniciar o leitor. Toque em Tentar de novo ou em Digitar.");
       setOrigin("manual");
-      goForm(productInput);
     }
+  }
+  document.getElementById("entry-scan").addEventListener("click", startScan);
+  document.getElementById("scan-retry").addEventListener("click", startScan);
+  document.getElementById("scan-type").addEventListener("click", function () {
+    stopScan();
+    goForm(productInput);
   });
   document.getElementById("scan-stop").addEventListener("click", function () {
     stopScan();
@@ -161,14 +176,6 @@
   photoInput.addEventListener("change", function () { handlePhoto(photoInput.files[0]); });
   galleryInput.addEventListener("change", function () { handlePhoto(galleryInput.files[0]); });
 
-  /* Digitar. */
-  document.getElementById("entry-manual").addEventListener("click", function () {
-    setOrigin("manual");
-    stopScan();
-    show(photoPanel, false);
-    goForm(productInput);
-  });
-
   /* Valor na hora e análise revisada. */
   var submitBtn = document.getElementById("submit-btn");
   var reviewBtn = document.getElementById("review-btn");
@@ -192,6 +199,7 @@
       store: document.getElementById("f-store").value.trim(),
       urgency: (form.querySelector('input[name="urgency"]:checked') || {}).value || "sem_pressa",
       contact: document.getElementById("f-contact").value.trim(),
+      state: (document.getElementById("f-state") || {}).value || "RS",
       accepted: document.getElementById("f-privacy").checked
     };
   }
@@ -224,58 +232,89 @@
     }, 3500);
   }
   function stopLoading() { if (loadingTimer) clearInterval(loadingTimer); loadingTimer = null; }
-  function showReview() { var b=document.getElementById("review-box"); if(b) b.hidden=false; }
+  function showReview() {
+    var t = document.getElementById("review-toggle");
+    if (t) t.hidden = false;
+  }
+  var reviewToggle = document.getElementById("review-toggle");
+  if (reviewToggle) reviewToggle.addEventListener("click", function () {
+    var b = document.getElementById("review-box");
+    var open = b.hidden;
+    b.hidden = !open;
+    reviewToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) b.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  function humanDate(v) {
+    if (!v) return null;
+    var d = new Date(v);
+    if (isNaN(d.getTime())) {
+      var m = String(v).match(/(\d{4})-(\d{2})-(\d{2})/);
+      return m ? m[3] + "/" + m[2] + "/" + m[1] : null;
+    }
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
   function renderResult(r, d) {
     stopLoading();
-    var when = r.checked_at ? new Date(r.checked_at).toLocaleString("pt-BR") : new Date().toLocaleString("pt-BR");
+    var when = humanDate(r.checked_at) || humanDate(new Date().toISOString());
+    var sourceNames = { busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices", supermercados: "supermercados brasileiros" };
+    var fontes = (r.sources_used && r.sources_used.length)
+      ? "<p>Fontes consultadas: " + esc(r.sources_used.map(function (x) { return sourceNames[x] || x; }).join(", ")) + ".</p>" : "";
     if (!r.identified || r.lowest_price == null) {
       resultPanel.className = "msg info";
-      resultPanel.innerHTML = '<div class="verdict v-sem">Sem base ainda</div>' +
-        (r.product_name ? "<p>Produto identificado: " + esc(r.product_name) + ".</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
-        "<p>Ainda não há preço registrado para comparar. Peça a análise revisada abaixo, já preenchida. Consulta em " + esc(when) + ".</p>" +
-        (r.sources_used && r.sources_used.length ? "<p>Fontes consultadas: " + esc(r.sources_used.map(function (x) { return ({ busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices", supermercados: "supermercados brasileiros" })[x] || x; }).join(", ")) + ".</p>" : "");
+      resultPanel.innerHTML = '<div class="verdict v-sem">Sem base ainda</div><div class="result-proof">' +
+        (r.product_name ? "<p>Produto identificado: <strong>" + esc(r.product_name) + "</strong>.</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
+        "<p>Ainda não há preço registrado para comparar. Consulta em " + esc(when) + ".</p>" + fontes + "</div>";
       resultPanel.hidden = false;
       showReview();
       resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    var verdictNames = { bom: "Está bom", normal: "Está normal", caro: "Está caro", sem_base: "Sem comparação ainda" };
+    var offers = r.offers || [];
+    var verdictNames = { bom: "Está bom", normal: "Está normal", caro: "Está caro", sem_base: "Menor preço registrado" };
     var verdictClass = { bom: "v-bom", normal: "v-normal", caro: "v-caro", sem_base: "v-sem" };
-    var html = '<div class="verdict ' + (verdictClass[r.verdict] || "v-sem") + '">' + esc(verdictNames[r.verdict] || "Sem comparação ainda") + "</div>";
-    html += "<strong>" + esc(r.product_name || "Produto identificado") + "</strong>";
-    if (d.price != null) html += "<p>Preço que você viu: <strong>" + money(d.price) + "</strong>.</p>";
-    if (r.description) html += "<p>" + esc(r.description) + "</p>";
-    html += "<p>Menor preço registrado: <strong>" + money(r.lowest_price) + "</strong>";
-    if (r.best_store) html += " em " + esc(r.best_store);
-    html += ".</p>";
-    if (r.average_price != null) html += "<p>Preço médio encontrado: <strong>" + money(r.average_price) + "</strong>.</p>";
-    if (r.verdict_reason) html += "<p>" + esc(r.verdict_reason) + "</p>";
-    if (r.best_url) html += '<p><a href="' + esc(r.best_url) + '" target="_blank" rel="noopener">Ver na loja</a></p>';
-    if (r.offers && r.offers.length) {
-      html += "<p>Ofertas encontradas, da menor para a maior:</p><ul>";
-      r.offers.forEach(function (o) {
+    var html = '<div class="verdict ' + (verdictClass[r.verdict] || "v-sem") + '">' + esc(verdictNames[r.verdict] || "Menor preço registrado") + "</div>";
+    html += '<div class="result-proof">';
+    html += "<p><strong>" + esc(r.product_name || "Produto identificado") + "</strong></p>";
+    if (d.price != null) {
+      var diff = d.price - r.lowest_price;
+      var pct = Math.abs(diff / r.lowest_price * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+      if (Math.abs(diff) < 0.005) html += '<p class="result-diff">Você viu ' + money(d.price) + ", igual ao menor preço registrado.</p>";
+      else if (diff > 0) html += '<p class="result-diff">Você viu ' + money(d.price) + ": " + money(diff) + " (" + pct + "%) acima do menor preço.</p>";
+      else html += '<p class="result-diff">Você viu ' + money(d.price) + ": " + money(Math.abs(diff)) + " (" + pct + "%) abaixo do menor preço registrado.</p>";
+    }
+    var stores = {};
+    offers.forEach(function (o) { if (o.store) stores[o.store] = true; });
+    var nStores = Object.keys(stores).length;
+    if (offers.length === 1) {
+      html += "<p>Baseado em <strong>1 oferta registrada</strong>: <strong>" + money(r.lowest_price) + "</strong>" + (r.best_store ? " em " + esc(r.best_store) : "") + ".</p>";
+    } else if (offers.length > 1) {
+      html += "<p>Entraram <strong>" + offers.length + " ofertas</strong> de <strong>" + nStores + (nStores === 1 ? " loja" : " lojas") + "</strong>. Menor preço: <strong>" + money(r.lowest_price) + "</strong>" + (r.best_store ? " em " + esc(r.best_store) : "") + ".</p>";
+      if (r.average_price != null) html += "<p>Preço médio dessas ofertas: <strong>" + money(r.average_price) + "</strong>.</p>";
+    } else {
+      html += "<p>Menor preço registrado: <strong>" + money(r.lowest_price) + "</strong>" + (r.best_store ? " em " + esc(r.best_store) : "") + ".</p>";
+    }
+    var bestState = r.best_offer_state || (offers[0] && offers[0].state) || null;
+    var askedState = r.state_requested || d.state || null;
+    if (askedState && bestState && bestState !== askedState) {
+      html += "<p>Não achamos oferta no " + esc(askedState) + " para comparar. A menor oferta acima é de outro estado (" + esc(bestState) + ").</p>";
+    } else if (r.supermarket_scope === "nacional" && askedState) {
+      html += "<p>Não achamos oferta no " + esc(askedState) + "; a comparação usou ofertas de outros estados.</p>";
+    }
+    if (offers.length) {
+      html += "<p>Ofertas consideradas:</p><ul>";
+      offers.forEach(function (o) {
         html += "<li><strong>" + money(o.price) + "</strong> em " + esc(o.store);
-        if (o.title) html += ", " + esc(o.title);
-        if (o.date) html += " (preço registrado em " + esc(o.date) + ")";
-        if (o.url) html += ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener">ver oferta</a>';
+        var od = humanDate(o.date);
+        if (od) html += ", registrado em " + esc(od);
         html += "</li>";
       });
       html += "</ul>";
     }
-    if (r.sources_used && r.sources_used.length) {
-      var sourceNames = { busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices", supermercados: "supermercados brasileiros" };
-      html += "<p>Fontes consultadas: " + r.sources_used.map(function (s) { return sourceNames[s] || s; }).join(", ") + ".</p>";
-    }
-    if (r.sources && r.sources.length) {
-      html += "<p>Fontes consultadas em " + esc(when) + ":</p><ul>";
-      r.sources.forEach(function (src) {
-        html += '<li><a href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.title || src.url) + "</a></li>";
-      });
-      html += "</ul>";
-    } else {
-      html += "<p>Consulta em " + esc(when) + ".</p>";
-    }
-    html += "<p>Preços registrados podem mudar. Confira na loja.</p>";
+    html += fontes;
+    html += "<p>Consulta em " + esc(when) + ". Preços registrados podem mudar, confira na loja.</p>";
+    var bestUrl = r.best_url || (offers[0] && offers[0].url) || null;
+    if (bestUrl) html += '<a class="offer-link" href="' + esc(bestUrl) + '" target="_blank" rel="noopener">Ver oferta</a>';
+    html += "</div>";
     resultPanel.className = "msg ok";
     resultPanel.innerHTML = html;
     resultPanel.hidden = false;
@@ -287,6 +326,7 @@
     resultPanel.className = "msg err";
     resultPanel.innerHTML = "<strong>Não deu para consultar agora.</strong><p>" + esc(text) + "</p><p>Toque em Descobrir se está bom para tentar de novo ou peça a análise revisada abaixo.</p>";
     resultPanel.hidden = false;
+    showReview();
     resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -310,7 +350,8 @@
         code: d.code || null,
         product_name: d.name || null,
         photo_data: photoData,
-        price_seen: d.price
+        price_seen: d.price,
+        state: d.state
       })
     }).then(function (resp) {
       return resp.json().catch(function () { return {}; }).then(function (body) {
