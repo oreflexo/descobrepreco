@@ -1,0 +1,1 @@
+window.DP_CONFIG={supabaseUrl:"https://fcdqzjdfnqcaixobcnix.supabase.co",supabaseAnonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjZHF6amRmbnFjYWl4b2Jjbml4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgwNjc3NDcsImV4cCI6MjA4MzY0Mzc0N30.h-_-FN8PqAPy9xODNqOpktxqN879PMTmDVpTRICb_8c",gaId:"G-Q467V1W2ZH"};

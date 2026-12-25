@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descubra se o preço está bom | Descobre Preço</title>
+<meta name="description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e receba uma análise de preço assistida e revisada, com fonte e data.">
+<link rel="canonical" href="https://descobrepreco.com.br/">
+<meta property="og:title" content="Descubra se o preço está bom | Descobre Preço">
+<meta property="og:description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e receba uma análise de preço assistida e revisada, com fonte e data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://descobrepreco.com.br/">
+<meta property="og:image" content="https://descobrepreco.com.br/logo.png">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a href="index.html"><img class="logo" src="logo.png" alt="Descobre Preço"></a>
+<nav class="top" aria-label="Principal"><a href="index.html" aria-current="page">Início</a><a href="como-funciona.html">Como funciona</a><a href="sobre.html">Sobre</a><a href="contato.html">Contato</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>Descubra se o preço está bom antes de comprar</h1>
+<p class="lead">Escaneie o código, fotografe o produto ou digite o nome. A análise é assistida e revisada, e a devolutiva mostra veredito, menor preço encontrado, loja, fonte e data da conferência.</p>
+
+<div class="entries">
+<button class="entry" id="entry-scan" type="button"><span class="icon" aria-hidden="true">▦</span>Escanear QR ou código de barras<small>Aponte a câmera para o código do produto</small></button>
+<button class="entry" id="entry-photo" type="button"><span class="icon" aria-hidden="true">◎</span>Fotografar produto<small>Tire uma foto ou escolha da galeria</small></button>
+<button class="entry" id="entry-manual" type="button"><span class="icon" aria-hidden="true">⌨</span>Digitar código ou nome<small>Se a câmera não funcionar ou você preferir</small></button>
+</div>
+
+<section class="panel" id="scan-panel" hidden aria-label="Leitor de código">
+<h2 style="margin-top:0">Aponte para o código</h2>
+<video id="scanner-video" playsinline muted aria-label="Imagem da câmera para leitura do código"></video>
+<p class="hint">Funciona com QR Code, código de barras EAN e UPC, Code 128, Data Matrix e Aztec. A câmera só é usada nesta leitura e nenhuma imagem dela é enviada.</p>
+<div class="msg err" id="scan-msg" hidden role="alert"></div>
+<button class="btn secondary" id="scan-stop" type="button">Parar e digitar</button>
+</section>
+
+<section class="panel" id="photo-panel" hidden aria-label="Foto do produto">
+<h2 style="margin-top:0">Foto do produto</h2>
+<p>Mostre o produto e, se der, o nome e o modelo na embalagem. A foto serve só para identificar o produto.</p>
+<input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
+<input type="file" id="gallery-input" accept="image/*" hidden>
+<button class="btn secondary" id="photo-take" type="button">Tirar foto</button>
+<button class="btn secondary" id="photo-gallery" type="button">Escolher da galeria</button>
+<img id="photo-preview" alt="Prévia da foto do produto" hidden>
+<div class="msg info" id="photo-msg" hidden role="status"></div>
+</section>
+
+<section class="panel" id="form-panel" aria-label="Pedido de análise">
+<h2 style="margin-top:0">Pedir análise</h2>
+<span class="origin-tag" id="origin-tag">Origem: digitado</span>
+<form id="request-form" novalidate>
+<label for="f-code">Código do produto</label>
+<input type="text" id="f-code" inputmode="numeric" autocomplete="off" placeholder="Ex.: 7891234567890">
+<p class="hint">Preenchido automaticamente quando você escaneia. Pode deixar vazio se informar o nome ou a foto.</p>
+<label for="f-name">Nome do produto</label>
+<input type="text" id="f-name" autocomplete="off" placeholder="Ex.: fone de ouvido Bluetooth modelo X">
+<p class="hint">Se enviou foto, confira e complete o nome e o modelo aqui.</p>
+<label for="f-price">Preço que você viu, em reais</label>
+<input type="text" id="f-price" inputmode="decimal" autocomplete="off" placeholder="Ex.: 199,90">
+<label for="f-store">Onde você viu esse preço</label>
+<input type="text" id="f-store" autocomplete="off" placeholder="Nome da loja ou do site">
+<label>Para quando você precisa decidir</label>
+<div class="radio-row" role="radiogroup" aria-label="Urgência">
+<label><input type="radio" name="urgency" value="hoje"> Hoje</label>
+<label><input type="radio" name="urgency" value="semana"> Nesta semana</label>
+<label><input type="radio" name="urgency" value="sem_pressa" checked> Sem pressa</label>
+</div>
+<label for="f-contact">E-mail ou WhatsApp para a devolutiva</label>
+<input type="text" id="f-contact" autocomplete="email" placeholder="seu@email.com ou (51) 99999-9999">
+<label class="check"><input type="checkbox" id="f-privacy"><span>Li e aceito a <a href="privacidade.html">política de privacidade</a>. Entendo que a foto e o contato são usados só para identificar o produto e enviar a análise.</span></label>
+<button class="btn" id="submit-btn" type="submit">Pedir análise do preço</button>
+<div class="msg" id="form-msg" hidden role="status"></div>
+</form>
+</section>
+
+<h2>Como funciona</h2>
+<div class="steps">
+<div class="step"><span class="num">1</span><h3>Você mostra o produto</h3><p>Escaneando o código, fotografando ou digitando, junto com o preço que viu e onde viu.</p></div>
+<div class="step"><span class="num">2</span><h3>A análise é conferida</h3><p>O preço é pesquisado e revisado antes do envio. Nada de veredito automático e nenhum preço inventado.</p></div>
+<div class="step"><span class="num">3</span><h3>Você recebe a devolutiva</h3><p>No contato informado, com veredito, menor preço encontrado, loja, fonte e data da conferência.</p></div>
+</div>
+
+<h2>O que a devolutiva traz</h2>
+<ul>
+<li>Veredito direto: preço bom, normal ou caro para aquele produto.</li>
+<li>Menor preço encontrado em loja confiável, com link da oferta quando houver.</li>
+<li>Faixa de preço normal, quando houver base suficiente para afirmar.</li>
+<li>Se vale esperar uma promoção ou se o preço atual já está no ponto.</li>
+<li>Cuidados que mudam a conta: frete, preço no Pix, parcelamento e prazo de entrega.</li>
+<li>Fonte e data de cada preço citado, para você conferir.</li>
+</ul>
+<p>Estamos em fase de teste do analisador manual assistido, sem cobrança. O tempo de resposta varia com a fila e com a dificuldade de identificar o produto, por isso não prometemos prazo fixo. <a href="como-funciona.html">Veja como funciona em detalhe</a>.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<nav aria-label="Institucional">
+<a href="sobre.html">Sobre</a><a href="como-funciona.html">Como funciona</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a><a href="contato.html">Contato</a>
+</nav>
+<p>Descobre Preço. Análise de preço assistida e revisada, com fonte e data. Preços mudam, confira sempre na loja antes de comprar.</p>
+</div></footer>
+<div id="consent" hidden role="dialog" aria-label="Consentimento de cookies">
+<p>Usamos medição de audiência para entender o uso do site. Ela só é ativada se você aceitar. Sem aceite, nada é medido.</p>
+<div class="row"><button id="consent-accept" type="button">Aceitar</button><button id="consent-reject" type="button">Recusar</button></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://descobrepreco.com.br/sitemap.xml
