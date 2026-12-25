@@ -1,0 +1,38 @@
+# Descobre Preço
+
+> Site brasileiro de preços com fonte e data: cesta básica nas 27 capitais, índice Big Mac, salário, serviços, calculadoras de preço e identificação de produto por código de barras, QR Code, foto ou nome.
+
+## Dados principais
+
+- Cesta básica mais barata: Aracaju/SE, R$ 682,73, novembro de 2026, Dieese e Conab.
+- Cesta básica mais cara: São Paulo/SP, R$ 1.018,49, novembro de 2026, Dieese e Conab. Diferença de R$ 335,76, 49,2%.
+- Porto Alegre/RS: R$ 970,48, 23ª entre as 27 capitais, alta de 22,88% em 12 meses, novembro de 2026, Dieese e Conab.
+- Maior alta da cesta em 12 meses: Fortaleza/CE, 31,15%, até novembro de 2026, Dieese e Conab.
+- A cesta do Dieese tem 13 itens: carne, leite, feijão, arroz, farinha, batata, tomate, pão francês, café, banana, açúcar, óleo e manteiga. Quantidades variam por região.
+- Big Mac no Brasil: R$ 23,90, US$ 4,71, julho de 2026, The Economist.
+- Salário mínimo necessário: R$ 8.556,34 em novembro de 2026, Dieese. Salário mínimo de 2026: R$ 1.621,00. De 2027: R$ 1.743,00.
+- Diarista: R$ 200,00 em média, estimativa GetNinjas consultada em 25/12/2026.
+
+## Seções
+
+- Ranking da cesta nas capitais: https://descobrepreco.com.br/#ranking
+- O que tem na cesta: https://descobrepreco.com.br/#cesta-itens
+- Índice Big Mac: https://descobrepreco.com.br/#big-mac
+- Vale comprar na viagem: https://descobrepreco.com.br/#viagem
+- Escanear ou digitar produto: https://descobrepreco.com.br/#escanear
+- Horas de trabalho para a cesta: https://descobrepreco.com.br/#horas-trabalho
+- Alta da cesta em 12 meses: https://descobrepreco.com.br/#alta-12-meses
+- Salário mínimo necessário: https://descobrepreco.com.br/#salario-necessario
+- Calculadora de preço por quilo ou litro: https://descobrepreco.com.br/#preco-por-quilo
+- Desconto de verdade: https://descobrepreco.com.br/#desconto-real
+- Comparar preço online: https://descobrepreco.com.br/#comparar-online
+- Quanto custa contratar diarista e limpeza: https://descobrepreco.com.br/#servicos
+- Inflação do teu bolso: https://descobrepreco.com.br/#inflacao-bolso
+
+## Páginas
+
+- Sobre: https://descobrepreco.com.br/sobre.html
+- Como funciona: https://descobrepreco.com.br/como-funciona.html
+- Privacidade: https://descobrepreco.com.br/privacidade.html
+- Termos: https://descobrepreco.com.br/termos.html
+- Contato: https://descobrepreco.com.br/contato.html
