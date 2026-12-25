@@ -233,7 +233,7 @@
       resultPanel.innerHTML = '<div class="verdict v-sem">Sem base ainda</div>' +
         (r.product_name ? "<p>Produto identificado: " + esc(r.product_name) + ".</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
         "<p>Ainda não há preço registrado para comparar. Peça a análise revisada abaixo, já preenchida. Consulta em " + esc(when) + ".</p>" +
-        (r.sources_used && r.sources_used.length ? "<p>Fontes consultadas: " + esc(r.sources_used.join(", ")) + ".</p>" : "");
+        (r.sources_used && r.sources_used.length ? "<p>Fontes consultadas: " + esc(r.sources_used.map(function (x) { return ({ busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices", supermercados: "supermercados brasileiros" })[x] || x; }).join(", ")) + ".</p>" : "");
       resultPanel.hidden = false;
       showReview();
       resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -263,7 +263,7 @@
       html += "</ul>";
     }
     if (r.sources_used && r.sources_used.length) {
-      var sourceNames = { busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices" };
+      var sourceNames = { busca: "busca na web", mercado_livre: "Mercado Livre", open_food_facts: "Open Food Facts", open_prices: "Open Prices", supermercados: "supermercados brasileiros" };
       html += "<p>Fontes consultadas: " + r.sources_used.map(function (s) { return sourceNames[s] || s; }).join(", ") + ".</p>";
     }
     if (r.sources && r.sources.length) {
