@@ -135,7 +135,7 @@
             first.city + "/" + first.state + " " + brl(first.total) + "; mais cara, " + last.city + "/" + last.state +
             " " + brl(last.total) + ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
             (poa ? "Porto Alegre/RS está em " + pos + "º, com " + brl(poa.total) + ". " : "") +
-            "Fonte: Dieese e Conab, novembro de 2026. Vê o ranking das 27 capitais: https://descobrepreco.com.br";
+            "Fonte: Dieese e Conab, novembro de 2026. Vê o ranking das 27 capitais: https://descobrepreco.com.br/ranking-cesta-basica.html";
         }
       });
     }
@@ -178,7 +178,7 @@
             " " + brl(first.total) + ". Mais cara: " + last.city + "/" + last.state + " " + brl(last.total) +
             ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
             "Fonte: preços registrados em supermercados brasileiros, consulta em " + dataBR(d.checked_at) +
-            ". Vê o ranking completo: https://descobrepreco.com.br";
+            ". Vê o ranking completo: https://descobrepreco.com.br/ranking-cesta-basica.html";
         }
       });
     }).catch(function () {

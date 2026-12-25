@@ -13,21 +13,21 @@
 - Salário mínimo necessário: R$ 8.556,34 em novembro de 2026, Dieese. Salário mínimo de 2026: R$ 1.621,00. De 2027: R$ 1.743,00.
 - Diarista: R$ 200,00 em média, estimativa GetNinjas consultada em 25/12/2026.
 
-## Seções
+## Funções, uma página para cada uma
 
-- Ranking da cesta nas capitais: https://descobrepreco.com.br/#ranking
-- O que tem na cesta: https://descobrepreco.com.br/#cesta-itens
-- Índice Big Mac: https://descobrepreco.com.br/#big-mac
-- Vale comprar na viagem: https://descobrepreco.com.br/#viagem
-- Escanear ou digitar produto: https://descobrepreco.com.br/#escanear
-- Horas de trabalho para a cesta: https://descobrepreco.com.br/#horas-trabalho
-- Alta da cesta em 12 meses: https://descobrepreco.com.br/#alta-12-meses
-- Salário mínimo necessário: https://descobrepreco.com.br/#salario-necessario
-- Calculadora de preço por quilo ou litro: https://descobrepreco.com.br/#preco-por-quilo
-- Desconto de verdade: https://descobrepreco.com.br/#desconto-real
-- Comparar preço online: https://descobrepreco.com.br/#comparar-online
-- Quanto custa contratar diarista e limpeza: https://descobrepreco.com.br/#servicos
-- Inflação do teu bolso: https://descobrepreco.com.br/#inflacao-bolso
+- Ranking da cesta: https://descobrepreco.com.br/ranking-cesta-basica.html
+- Comprovação da cesta: https://descobrepreco.com.br/comprovacao-cesta-basica.html
+- Escala Big Mac: https://descobrepreco.com.br/escala-big-mac.html
+- Vale comprar na viagem: https://descobrepreco.com.br/vale-comprar-na-viagem.html
+- Escanear produto: https://descobrepreco.com.br/escanear-produto.html
+- Horas de trabalho: https://descobrepreco.com.br/horas-de-trabalho-cesta.html
+- Alta em 12 meses: https://descobrepreco.com.br/alta-cesta-12-meses.html
+- Salário necessário: https://descobrepreco.com.br/salario-minimo-necessario.html
+- Preço por quilo: https://descobrepreco.com.br/preco-por-quilo.html
+- Desconto de verdade: https://descobrepreco.com.br/desconto-de-verdade.html
+- Comparar online: https://descobrepreco.com.br/comparar-precos-online.html
+- Preço de serviços: https://descobrepreco.com.br/preco-de-servicos.html
+- Inflação do bolso: https://descobrepreco.com.br/inflacao-do-bolso.html
 
 ## Páginas
 
