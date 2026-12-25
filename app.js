@@ -121,10 +121,10 @@
     }
     function renderStatic() {
       render(STATIC_CITIES, {
-        lead: "Cesta básica nas capitais, novembro de 2026. Fonte: Dieese e Conab.",
+        lead: "Cesta básica do mês de referência, novembro de 2026, nas 27 capitais. Fonte: Dieese e Conab. Não é preço de supermercado de hoje.",
         highlightCity: "Porto Alegre",
         tag: function (c) { return "alta de " + pct2(c.change_12m_pct) + " em 12 meses"; },
-        meta: "Cesta básica nas 27 capitais, novembro de 2026. Fonte: Dieese e Conab. " +
+        meta: "Cesta básica do mês de referência, novembro de 2026, nas 27 capitais. Fonte: Dieese e Conab. Não é preço de supermercado de hoje. " +
           "As quantidades dos itens variam por região, conforme a metodologia da cesta, por isso a comparação entre capitais pede essa ressalva. " +
           "Alta em 12 meses indicada em cada capital.",
         items: [],
@@ -167,17 +167,17 @@
       var cities = d.cities || [];
       if (cities.length < 2) throw new Error("ranking");
       render(cities, {
-        lead: "Ranking das cidades com a cesta mais barata e mais cara, com preços registrados em supermercados brasileiros.",
+        lead: "Preços registrados em supermercados brasileiros, consulta em " + dataBR(d.checked_at) + ". Não é a cesta do Dieese e da Conab.",
         highlightCity: "Porto Alegre",
         tag: function (c) { return (c.store_count || 0) + " lojas monitoradas"; },
-        meta: "Cesta com " + ((d.basket && d.basket.items_count) || "") + " itens, preços registrados em supermercados brasileiros. " +
-          "Consulta em " + dataBR(d.checked_at) + ". " + (d.note || ""),
+        meta: "Preço registrado em supermercados brasileiros, consulta em " + dataBR(d.checked_at) + ". " +
+          "Cesta com " + ((d.basket && d.basket.items_count) || "") + " itens. " + (d.note || ""),
         items: (d.basket && d.basket.items) || [],
         share: function (first, last, difference, differencePct) {
           return "Quanto custa a cesta na tua cidade? Mais barata: " + first.city + "/" + first.state +
             " " + brl(first.total) + ". Mais cara: " + last.city + "/" + last.state + " " + brl(last.total) +
             ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
-            "Fonte: preços registrados em supermercados brasileiros, consulta em " + dataBR(d.checked_at) +
+            "Fonte: preço registrado em supermercados brasileiros, consulta em " + dataBR(d.checked_at) +
             ". Vê o ranking completo: https://descobrepreco.com.br/ranking-cesta-basica.html";
         }
       });

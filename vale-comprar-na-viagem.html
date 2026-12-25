@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vale comprar na viagem? Compara aqui e lá | Descobre Preço</title>
-<meta name="description" content="Compara o preço de um produto na tua cidade e na cidade de destino, com o contexto da cesta básica das capitais.">
+<meta name="description" content="Compara o preço de um produto na tua cidade e em qualquer destino, somando custo de trazer, bagagem ou frete, com moeda estrangeira e cotação informada por você.">
 <link rel="canonical" href="https://descobrepreco.com.br/vale-comprar-na-viagem.html">
 <meta property="og:title" content="Vale comprar na viagem? Compara aqui e lá | Descobre Preço">
-<meta property="og:description" content="Compara o preço de um produto na tua cidade e na cidade de destino, com o contexto da cesta básica das capitais.">
+<meta property="og:description" content="Compara o preço de um produto na tua cidade e em qualquer destino, somando custo de trazer, bagagem ou frete, com moeda estrangeira e cotação informada por você.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://descobrepreco.com.br/vale-comprar-na-viagem.html">
-<meta property="og:image" content="https://descobrepreco.com.br/logo.png?v=20261225-4">
+<meta property="og:image" content="https://descobrepreco.com.br/logo.png?v=20261225-5">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vale comprar na viagem? Compara aqui e lá | Descobre Preço">
-<meta name="twitter:description" content="Compara o preço de um produto na tua cidade e na cidade de destino, com o contexto da cesta básica das capitais.">
-<meta name="twitter:image" content="https://descobrepreco.com.br/logo.png?v=20261225-4">
-<link rel="icon" href="logo.png?v=20261225-4" type="image/png">
-<link rel="stylesheet" href="styles.css?v=20261225-4">
+<meta name="twitter:description" content="Compara o preço de um produto na tua cidade e em qualquer destino, somando custo de trazer, bagagem ou frete, com moeda estrangeira e cotação informada por você.">
+<meta name="twitter:image" content="https://descobrepreco.com.br/logo.png?v=20261225-5">
+<link rel="icon" href="logo.png?v=20261225-5" type="image/png">
+<link rel="stylesheet" href="styles.css?v=20261225-5">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -26,7 +26,7 @@
    "name": "Vale comprar na viagem? Compara aqui e lá",
    "url": "https://descobrepreco.com.br/vale-comprar-na-viagem.html",
    "inLanguage": "pt-BR",
-   "description": "Compara o preço de um produto na tua cidade e na cidade de destino, com o contexto da cesta básica das capitais.",
+   "description": "Compara o preço de um produto na tua cidade e em qualquer destino, somando custo de trazer, bagagem ou frete, com moeda estrangeira e cotação informada por você.",
    "isPartOf": {
     "@type": "WebSite",
     "name": "Descobre Preço",
@@ -56,7 +56,7 @@
 </head>
 <body>
 <header class="site"><div class="wrap">
-<a href="index.html"><img class="logo" src="logo.png?v=20261225-4" alt="Descobre Preço"></a>
+<a href="index.html"><img class="logo" src="logo.png?v=20261225-5" alt="Descobre Preço"></a>
 <nav class="top" aria-label="Principal"><a href="index.html">Início</a><a href="ranking-cesta-basica.html">Ranking da cesta</a><a href="escanear-produto.html">Escanear produto</a><a href="como-funciona.html">Como funciona</a></nav>
 </div></header>
 <main><div class="wrap narrow">
@@ -64,20 +64,41 @@
 <section class="price-section" id="viagem" aria-labelledby="viagem-titulo">
 <h1 id="viagem-titulo">Vale comprar na viagem? Compara o preço aqui e lá</h1>
 <p class="answer">Resposta curta: comprar na viagem só vale se o preço lá, somado ao custo de trazer, ficar abaixo do preço aqui.</p>
-<p>Viajar para uma capital com cesta mais barata não garante produto mais barato. Escolhe as duas cidades, informa o preço do produto em cada lugar e vê o veredito com a diferença.</p>
+<p>Serve para qualquer destino: cidade do interior, capital ou exterior. Digita as duas cidades, o preço do produto em cada lugar e o custo de trazer, bagagem ou frete. As capitais de referência são opcionais e servem só para o contexto da cesta básica. No exterior, informa a moeda e a cotação que você pagaria.</p>
 <div class="calc">
-<label for="viagem-origem">Cidade onde você mora</label>
-<select id="viagem-origem"></select>
-<label for="viagem-destino">Cidade de destino</label>
-<select id="viagem-destino"></select>
+<label for="viagem-origem-cidade">Cidade onde você mora</label>
+<input type="text" id="viagem-origem-cidade" autocomplete="off" placeholder="Ex.: Dois Irmãos">
+<label for="viagem-origem-ref">Capital de referência da origem <span class="optional">(opcional, só para o contexto da cesta)</span></label>
+<select id="viagem-origem-ref"></select>
+<label for="viagem-destino-cidade">Cidade de destino</label>
+<input type="text" id="viagem-destino-cidade" autocomplete="off" placeholder="Ex.: Ciudad del Este, Aracaju, São Paulo">
+<label for="viagem-destino-ref">Capital de referência do destino <span class="optional">(opcional, só para o contexto da cesta)</span></label>
+<select id="viagem-destino-ref"></select>
 <label for="viagem-preco-aqui">Preço do produto aqui</label>
 <div class="price-wrap"><span>R$</span><input type="text" id="viagem-preco-aqui" inputmode="decimal" autocomplete="off" placeholder="100,00"></div>
-<label for="viagem-preco-la">Preço do produto lá</label>
-<div class="price-wrap"><span>R$</span><input type="text" id="viagem-preco-la" inputmode="decimal" autocomplete="off" placeholder="85,00"></div>
+<label for="viagem-moeda">Moeda do preço lá</label>
+<select id="viagem-moeda">
+<option value="BRL" selected>Real (R$), destino no Brasil</option>
+<option value="USD">Dólar (US$)</option>
+<option value="EUR">Euro (€)</option>
+<option value="ARS">Peso argentino</option>
+<option value="UYU">Peso uruguaio</option>
+<option value="PYG">Guarani paraguaio</option>
+</select>
+<label for="viagem-preco-la" id="viagem-preco-la-label">Preço do produto lá</label>
+<div class="price-wrap"><span id="viagem-moeda-simbolo">R$</span><input type="text" id="viagem-preco-la" inputmode="decimal" autocomplete="off" placeholder="85,00"></div>
+<div id="viagem-cotacao-wrap" hidden>
+<label for="viagem-cotacao">Cotação: quantos reais vale 1 unidade dessa moeda</label>
+<div class="price-wrap"><span>R$</span><input type="text" id="viagem-cotacao" inputmode="decimal" autocomplete="off" placeholder="5,40"></div>
+<p class="hint">Use a cotação que você realmente pagaria, com as taxas do teu banco ou casa de câmbio. Sem cotação informada, a conta não converte, para não inventar câmbio.</p>
+</div>
+<label for="viagem-custo-trazer">Custo de trazer, bagagem ou frete <span class="optional">(opcional, em reais)</span></label>
+<div class="price-wrap"><span>R$</span><input type="text" id="viagem-custo-trazer" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+<p class="msg info" id="viagem-exterior-aviso" hidden>Destino no exterior: confira limite e imposto de importação na volta, garantia válida no Brasil, voltagem e plugue do produto, e o IOF se pagar no cartão. Esses custos não entram na conta, some no custo de trazer se já souber o valor.</p>
 <button class="btn big calc-btn" id="viagem-btn" type="button">Vale comprar na viagem?</button>
 <div class="msg info calc-result" id="viagem-result" role="status" aria-live="polite" hidden></div>
 </div>
-<p class="fonte">Fonte: cesta básica nas 27 capitais, Dieese e Conab, novembro de 2026. Os preços do produto são os que você informar.</p>
+<p class="fonte">Fonte do contexto: cesta básica nas 27 capitais, Dieese e Conab, novembro de 2026. Preços do produto, custo de trazer e cotação são os que você informar, nada é buscado nem enviado.</p>
 </section>
 <section class="related" aria-label="Funções relacionadas"><h2>Veja também</h2><div class="rel-grid"><a class="rel-card" href="ranking-cesta-basica.html"><strong>Ranking da cesta</strong><small>Quanto custa a cesta em cada capital</small></a><a class="rel-card" href="escala-big-mac.html"><strong>Escala Big Mac</strong><small>A régua do sanduíche entre países</small></a><a class="rel-card" href="comparar-precos-online.html"><strong>Comparar online</strong><small>Buscas prontas nas lojas</small></a></div></section>
 </div></main>
@@ -93,7 +114,7 @@
 <div class="row"><button id="consent-accept" type="button">Aceitar</button><button id="consent-reject" type="button">Recusar</button></div>
 </div>
 <script src="config.js"></script>
-<script src="app.js?v=20261225-4"></script>
-<script src="sections.js?v=20261225-4"></script>
+<script src="app.js?v=20261225-5"></script>
+<script src="sections.js?v=20261225-5"></script>
 </body>
 </html>

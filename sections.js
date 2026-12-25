@@ -57,19 +57,39 @@
     return { quantidade: valor / BIG_MAC_BRL, preco: BIG_MAC_BRL };
   }
 
-  function viagem(origem, destino, precoAqui, precoLa) {
-    if (!origem || !destino || !(precoAqui > 0) || !(precoLa > 0)) return null;
-    var diferenca = precoAqui - precoLa;
+  /* Viagem: cidades livres, capitais de referência opcionais para o contexto
+     da cesta, custo de trazer somado e moeda estrangeira com cotação da pessoa.
+     entrada: { precoAqui, precoLa, custoTrazer, moeda, cotacao, origemRef, destinoRef }
+     precoLa vem na moeda escolhida; cotacao = quantos reais vale 1 unidade dela.
+     origemRef e destinoRef sao capitais de CITIES ou null. */
+  function viagem(entrada) {
+    if (!entrada) return null;
+    var precoAqui = entrada.precoAqui, precoLa = entrada.precoLa;
+    if (!(precoAqui > 0) || !(precoLa > 0)) return null;
+    var moeda = entrada.moeda || "BRL";
+    var cotacao = moeda === "BRL" ? 1 : entrada.cotacao;
+    if (!(cotacao > 0)) return { erro: "cotacao" };
+    var custoTrazer = entrada.custoTrazer > 0 ? entrada.custoTrazer : 0;
+    var precoLaBRL = precoLa * cotacao;
+    var totalLa = precoLaBRL + custoTrazer;
+    var diferenca = precoAqui - totalLa;
     var diferencaPct = diferenca / precoAqui * 100;
-    var cestaDiferenca = destino.total - origem.total;
-    var cestaPct = cestaDiferenca / origem.total * 100;
     var veredito;
     if (diferenca > 0.005) veredito = "Vale comprar na viagem";
     else if (diferenca < -0.005) veredito = "Não vale comprar na viagem";
-    else veredito = "Mesmo preço aqui e lá";
+    else veredito = "Mesmo preço aqui e lá, já contando o custo de trazer";
+    var cesta = null;
+    if (entrada.origemRef && entrada.destinoRef) {
+      var cestaDiferenca = entrada.destinoRef.total - entrada.origemRef.total;
+      cesta = {
+        diferenca: cestaDiferenca,
+        pct: cestaDiferenca / entrada.origemRef.total * 100
+      };
+    }
     return {
       veredito: veredito, diferenca: diferenca, diferencaPct: diferencaPct,
-      cestaDiferenca: cestaDiferenca, cestaPct: cestaPct
+      precoLaBRL: precoLaBRL, custoTrazer: custoTrazer, totalLa: totalLa,
+      moeda: moeda, cotacao: cotacao, cesta: cesta
     };
   }
 
@@ -130,7 +150,10 @@
       { loja: "Shopee", url: "https://shopee.com.br/search?keyword=" + enc },
       { loja: "Magalu", url: "https://www.magazineluiza.com.br/busca/" + enc + "/" },
       { loja: "Google Shopping", url: "https://www.google.com/search?tbm=shop&q=" + enc },
-      { loja: "Buscapé", url: "https://www.buscape.com.br/search?q=" + enc }
+      { loja: "Buscapé", url: "https://www.buscape.com.br/search?q=" + enc },
+      { loja: "Zoom", url: "https://www.zoom.com.br/search?q=" + enc },
+      { loja: "Bondfaro", url: "https://www.bondfaro.com.br/search?q=" + enc },
+      { loja: "Americanas", url: "https://www.americanas.com.br/busca/" + slug }
     ];
   }
 
@@ -177,10 +200,10 @@
       ". Preço do Brasil em julho de 2026, The Economist.");
   });
 
-  /* Viagem */
-  var origemSel = el("viagem-origem"), destinoSel = el("viagem-destino");
+  /* Viagem: cidade qualquer digitada, capital de referência opcional */
+  var origemSel = el("viagem-origem-ref"), destinoSel = el("viagem-destino-ref");
   if (origemSel && destinoSel) {
-    var options = CITIES.map(function (c, i) {
+    var options = '<option value="">Sem referência, só os preços</option>' + CITIES.map(function (c, i) {
       return '<option value="' + i + '">' + esc(c.city) + "/" + c.state + " (" + brl(c.total) + ")</option>";
     }).join("");
     origemSel.innerHTML = options;
@@ -189,24 +212,60 @@
       if (c.city === "Porto Alegre") origemSel.value = String(i);
       if (c.city === "São Paulo") destinoSel.value = String(i);
     });
+    var moedaSel = el("viagem-moeda");
+    function moedaNome(m) {
+      return { BRL: "reais (R$)", USD: "dólares (US$)", EUR: "euros (€)", ARS: "pesos argentinos", UYU: "pesos uruguaios", PYG: "guaranis" }[m] || m;
+    }
+    function atualizaMoeda() {
+      var estrangeira = moedaSel.value !== "BRL";
+      el("viagem-cotacao-wrap").hidden = !estrangeira;
+      el("viagem-exterior-aviso").hidden = !estrangeira;
+      el("viagem-preco-la-label").textContent = estrangeira
+        ? "Preço do produto lá, em " + moedaNome(moedaSel.value)
+        : "Preço do produto lá";
+      el("viagem-moeda-simbolo").textContent = estrangeira ? moedaSel.value : "R$";
+    }
+    moedaSel.addEventListener("change", atualizaMoeda);
+    atualizaMoeda();
     el("viagem-btn").addEventListener("click", function () {
-      var origem = CITIES[Number(origemSel.value)];
-      var destino = CITIES[Number(destinoSel.value)];
+      var origemNome = el("viagem-origem-cidade").value.trim();
+      var destinoNome = el("viagem-destino-cidade").value.trim();
       var aqui = parseBRL(el("viagem-preco-aqui").value);
       var la = parseBRL(el("viagem-preco-la").value);
-      var r = viagem(origem, destino, aqui, la);
+      var trazer = parseBRL(el("viagem-custo-trazer").value) || 0;
+      var cotacao = parseBRL(el("viagem-cotacao").value);
+      var origemRef = origemSel.value === "" ? null : CITIES[Number(origemSel.value)];
+      var destinoRef = destinoSel.value === "" ? null : CITIES[Number(destinoSel.value)];
+      var r = viagem({
+        precoAqui: aqui, precoLa: la, custoTrazer: trazer,
+        moeda: moedaSel.value, cotacao: cotacao,
+        origemRef: origemRef, destinoRef: destinoRef
+      });
       if (!r) return show("viagem-result", "Informa o preço do produto aqui e lá, os dois maiores que zero.");
+      if (r.erro === "cotacao") return show("viagem-result", "Informa a cotação: quantos reais vale 1 unidade da moeda do destino. Sem cotação não dá para converter sem inventar câmbio.");
+      var onde = destinoNome ? " em " + esc(destinoNome) : " lá";
       var produto = r.diferenca > 0.005
-        ? "Lá sai <strong>" + brl(r.diferenca) + " mais barato</strong> (" + pct(r.diferencaPct) + " a menos que aqui)."
+        ? "Comprar" + onde + " sai <strong>" + brl(r.diferenca) + " mais barato</strong> (" + pct(r.diferencaPct) + " a menos que aqui), já somando o custo de trazer."
         : r.diferenca < -0.005
-          ? "Lá sai <strong>" + brl(Math.abs(r.diferenca)) + " mais caro</strong> (" + pct(Math.abs(r.diferencaPct)) + " a mais que aqui)."
-          : "O preço informado é o mesmo aqui e lá.";
-      var cesta = "Contexto da cesta de novembro de 2026: " + esc(origem.city) + "/" + origem.state +
-        " tem cesta de " + brl(origem.total) + " e " + esc(destino.city) + "/" + destino.state +
-        ", de " + brl(destino.total) + ", diferença de " + brl(Math.abs(r.cestaDiferenca)) +
-        " (" + pct(Math.abs(r.cestaPct)) + (r.cestaDiferenca >= 0 ? " a mais" : " a menos") +
-        " no destino). As quantidades da cesta variam por região. Fonte: Dieese e Conab, novembro de 2026.";
-      show("viagem-result", "<strong>" + r.veredito + ".</strong> " + produto + "<br>" + cesta);
+          ? "Comprar" + onde + " sai <strong>" + brl(Math.abs(r.diferenca)) + " mais caro</strong> (" + pct(Math.abs(r.diferencaPct)) + " a mais que aqui), já somando o custo de trazer."
+          : "O total lá, com o custo de trazer, fica igual ao preço aqui.";
+      var conta = "Conta: preço lá convertido, " + brl(r.precoLaBRL) +
+        (r.moeda !== "BRL" ? " (" + num(la, 2) + " " + r.moeda + " a " + brl(r.cotacao) + " cada, cotação que você informou)" : "") +
+        ", mais custo de trazer de " + brl(r.custoTrazer) + ", total de <strong>" + brl(r.totalLa) + "</strong>, contra " + brl(aqui) + " aqui" +
+        (origemNome ? " em " + esc(origemNome) : "") + ".";
+      var cesta = "";
+      if (r.cesta && origemRef && destinoRef) {
+        cesta = "<br>Contexto da cesta de novembro de 2026: a capital de referência da origem, " +
+          esc(origemRef.city) + "/" + origemRef.state + ", tem cesta de " + brl(origemRef.total) +
+          " e a do destino, " + esc(destinoRef.city) + "/" + destinoRef.state + ", de " + brl(destinoRef.total) +
+          ", diferença de " + brl(Math.abs(r.cesta.diferenca)) + " (" + pct(Math.abs(r.cesta.pct)) +
+          (r.cesta.diferenca >= 0 ? " a mais" : " a menos") + " no destino). " +
+          "As quantidades da cesta variam por região. Fonte: Dieese e Conab, novembro de 2026.";
+      }
+      var exterior = r.moeda !== "BRL"
+        ? "<br>Atenção ao exterior: confira limite e imposto de importação na volta, garantia válida no Brasil, voltagem e plugue, e o IOF do cartão se pagar nele. Esses custos não entram na conta acima."
+        : "";
+      show("viagem-result", "<strong>" + r.veredito + ".</strong> " + produto + "<br>" + conta + cesta + exterior);
     });
   }
 
