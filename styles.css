@@ -268,3 +268,83 @@ footer.site a{color:#141414}
 .rel-card strong{display:block;font-size:19px;margin-bottom:4px}
 .rel-card small{display:block;font-size:16px;color:var(--muted,#555)}
 .price-section h1,.ranking h1{font-size:clamp(28px,7vw,38px);line-height:1.15;margin:18px 0 12px}
+
+/* Identidade nova: verde de economia e amarelo de oferta */
+:root{--bg:#f4f8f5;--surface:#ffffff;--surface2:#eaf7ee;--text:#14231a;--muted:#3d4a42;--border:#d7e5db;--green-dark:#0a5c2e;--green:#0e7a3a;--green-vivid:#1db954;--green-soft:#eaf7ee;--yellow:#ffd21f;--yellow-soft:#fff6cf;--yellow-text:#7a5b00;--red:#c0392b;--red-dark:#8a1f1f;--red-soft:#fdecec;--ok:#0e7a3a;--focus:#0a5c2e;--shadow:0 4px 18px rgba(10,92,46,.08)}
+body{background:var(--bg);color:var(--text);font-size:18px}
+a{color:var(--green-dark)}
+a:hover{color:var(--green)}
+:focus-visible{outline:3px solid var(--yellow);box-shadow:0 0 0 5px var(--green-dark)}
+header.site{background:#fff;border-bottom:3px solid var(--green-soft);padding:16px 0 8px}
+header.site img.logo{width:min(380px,90vw)}
+body.home header.site img.logo{width:min(300px,78vw)}
+nav.top a{color:var(--green-dark);border-radius:999px;padding:9px 14px}
+nav.top a:hover,nav.top a[aria-current="page"]{color:var(--green-dark);background:var(--green-soft);text-decoration:none}
+nav.anchors{background:#fff;border-bottom:1px solid var(--border)}
+nav.anchors a{background:var(--green-soft);border-color:var(--border);color:var(--green-dark)}
+nav.anchors a:hover{border-color:var(--green);background:var(--yellow-soft)}
+h1,h2,h3{color:var(--green-dark)}
+.lead,.hero-sub{color:var(--muted)}
+.hero{background:linear-gradient(160deg,var(--green-soft),#fff 75%);color:var(--text);border:1px solid var(--border);border-top:6px solid var(--yellow);border-radius:24px;margin:14px 0 4px;padding:30px 20px 32px;box-shadow:var(--shadow)}
+.hero h1{color:var(--green-dark)}
+.shortcut{background:#fff;border:1px solid var(--border);border-top:6px solid var(--green-vivid);box-shadow:var(--shadow);color:var(--text)}
+.shortcut small{color:var(--muted)}
+.shortcut:hover{background:var(--yellow-soft)}
+.fn-card,.rel-card,.entry,.step{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text)}
+.fn-card:hover,.fn-card:focus-visible,.rel-card:hover,.rel-card:focus-visible,.entry:hover{border-color:var(--green-vivid);background:#fff}
+.fn-card.featured{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.fn-card.featured small{color:#eaf7ee}
+.fn-card.featured .fn-icon{color:var(--yellow)}
+.fn-card.featured .fn-go{color:var(--yellow)}
+.fn-icon{color:var(--green)}
+.fn-card small,.rel-card small,.entry small{color:var(--muted)}
+.fn-go{color:var(--green-dark)}
+.answer{background:var(--green-soft);border-left:6px solid var(--green-vivid);color:var(--text)}
+.panel,.calc{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+.btn,.scan-hero,.offer-link{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(14,122,58,.25)}
+.btn:hover,.scan-hero:hover,.offer-link:hover{background:var(--green-dark);color:#fff}
+.btn.secondary,.alt{background:#fff;border:1px solid var(--green);color:var(--green-dark)}
+.btn.secondary:hover,.alt:hover{background:var(--green-soft);border-color:var(--green-dark)}
+.photo-link{color:var(--green-dark)}
+input[type="text"],input[type="number"],input[type="tel"],input[type="search"],select,textarea{background:#fff;color:var(--text);border:2px solid var(--border)}
+input:focus,select:focus,textarea:focus{border-color:var(--green);outline:3px solid var(--yellow-soft)}
+.price-wrap{background:#fff;border:2px solid var(--border)}
+.price-wrap span{color:var(--green-dark)}
+.radio-row label{background:#fff;border:2px solid var(--border)}
+.radio-row input,.check input{accent-color:var(--green)}
+video#scanner-video{border-color:var(--green-vivid);background:#14231a}
+.msg.ok{background:var(--green-soft);border-color:var(--green)}
+.msg.err{background:var(--red-soft);border-color:var(--red)}
+.msg.info{background:var(--yellow-soft);border-color:var(--yellow)}
+.step .num{background:var(--green);color:#fff}
+.origin-tag{background:var(--yellow-soft);border-color:var(--yellow);color:var(--yellow-text);font-weight:700}
+.verdict{color:#fff}
+.v-bom{background:var(--green)}
+.v-normal{background:var(--yellow);color:var(--text)}
+.v-caro{background:var(--red)}
+.v-sem{background:#fff;color:var(--text);border:2px solid var(--border)}
+.ranking-list li,.data-list li,.items-grid li{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+.ranking-list .pos{color:var(--muted)}
+.ranking-list .city small,.hint,.honest,.optional{color:var(--muted)}
+.ranking-list li.first{background:var(--green-soft);border:2px solid var(--green)}
+.ranking-list li.first .pos,.ranking-diff strong{color:var(--green-dark)}
+.ranking-list li.last{background:var(--red-soft);border:2px solid var(--red)}
+.ranking-list li.last .pos,.ranking-diff .expensive{color:var(--red-dark)}
+.ranking-list li.highlight{background:var(--yellow-soft);border:2px solid var(--yellow);box-shadow:var(--shadow)}
+.ranking-list li.highlight .pos{color:var(--yellow-text)}
+.ranking-list li.found{outline:3px solid var(--green-dark)}
+.share-wa{background:var(--green);color:#fff!important}
+.share-wa:hover{background:var(--green-dark)}
+.price-section{border-top:2px solid var(--border)}
+.price-section .fonte{background:var(--green-soft);border:1px solid var(--border);color:var(--text)}
+.store-links a{background:#fff;border:2px solid var(--border);color:var(--green-dark)}
+.store-links a:hover{border-color:var(--green-vivid);background:var(--yellow-soft)}
+.back a{color:var(--green-dark)}
+footer.site{background:#fff;color:var(--text);border-top:3px solid var(--green-soft)}
+footer.site a{color:var(--green-dark)}
+footer.site .berau-credit span{color:var(--green)}
+#consent{background:#fff;color:var(--text);border-top:3px solid var(--yellow);box-shadow:0 -6px 24px rgba(10,92,46,.14)}
+#consent-accept{background:var(--green);color:#fff}
+#consent-accept:hover{background:var(--green-dark)}
+#consent-reject{background:#fff;color:var(--green-dark);border:2px solid var(--green)}
+.submit-wrap .btn{box-shadow:0 8px 24px rgba(14,122,58,.3)}
