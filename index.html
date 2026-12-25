@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Descubra se o preço está bom | Descobre Preço</title>
+<title>Quanto custa a cesta na tua cidade? | Descobre Preço</title>
 <meta name="description" content="Escaneie o QR ou código de barras, fotografe o produto ou digite o nome e identifique o produto na hora, veja preços registrados quando houver e peça a análise de preço.">
 <link rel="canonical" href="https://descobrepreco.com.br/">
 <meta property="og:title" content="Descubra se o preço está bom | Descobre Preço">
@@ -20,7 +20,25 @@
 <a href="index.html"><img class="logo" src="logo.png" alt="Descobre Preço"></a>
 </div></header>
 <main><div class="wrap narrow">
-<h1>Esse preço está bom?</h1>
+<section class="ranking" id="ranking" aria-label="Ranking da cesta por cidade">
+<h1>Quanto custa a cesta na tua cidade?</h1>
+<p class="lead">Ranking das cidades com a cesta mais barata e mais cara, com preços registrados em supermercados brasileiros.</p>
+<div class="msg info" id="ranking-msg" role="status">Montando o ranking...</div>
+<div id="ranking-body" hidden>
+<p class="ranking-diff" id="ranking-diff"></p>
+<label for="ranking-search">Procura a tua cidade</label>
+<input type="search" id="ranking-search" autocomplete="off" placeholder="Ex.: Marília">
+<ol class="ranking-list" id="ranking-list"></ol>
+<p class="hint" id="ranking-meta"></p>
+<div class="share-row">
+<a class="btn big share-wa" id="share-whatsapp" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+<button class="btn secondary" id="share-copy" type="button">Copiar texto</button>
+</div>
+<div class="msg" id="share-msg" hidden role="status"></div>
+<details class="ranking-items"><summary>O que tem na cesta</summary><ul id="ranking-items"></ul></details>
+</div>
+</section>
+<h2 class="scan-title">Esse preço está bom?</h2>
 <p class="lead">Escaneie o código do produto e descubra na hora.</p>
 
 <button class="scan-hero" id="entry-scan" type="button"><span aria-hidden="true">▦</span> Escanear código</button>

@@ -127,3 +127,25 @@ video#scanner-video[hidden]{display:none}
 .offer-link{display:block;text-align:center;background:var(--red);color:#fff!important;text-decoration:none;font-weight:800;font-size:19px;border-radius:14px;padding:16px;margin-top:16px;min-height:58px}
 #result-panel{font-size:17px}
 @media(max-width:380px){.price-state-row{grid-template-columns:1fr 84px}}
+
+/* Ranking da cesta por cidade */
+.ranking{margin-bottom:38px}
+.ranking-diff{font-size:21px;font-weight:800;text-align:center;line-height:1.35;margin:20px 0 6px}
+.ranking-diff strong{color:#4ade80}
+.ranking-diff .expensive{color:#fca5a5}
+.ranking-list{list-style:none;margin:18px 0;padding:0;display:grid;gap:8px}
+.ranking-list li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:18px}
+.ranking-list .pos{font-weight:900;font-size:20px;min-width:34px;text-align:center;color:var(--muted)}
+.ranking-list .city{flex:1;font-weight:700}
+.ranking-list .city small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.ranking-list .total{font-weight:900;font-size:20px;white-space:nowrap}
+.ranking-list li.first{border-color:#4ade80;background:#0f2a1a}
+.ranking-list li.first .pos{color:#4ade80}
+.ranking-list li.last{border-color:var(--red);background:#2a1214}
+.ranking-list li.last .pos{color:#fca5a5}
+.ranking-list li.found{outline:3px solid var(--focus)}
+.share-row{display:grid;gap:10px;margin-top:18px}
+.share-wa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#15803d;color:#fff!important}
+.ranking-items{margin-top:20px;color:var(--muted)}
+.ranking-items summary{cursor:pointer;font-weight:700;color:var(--text);padding:10px 0}
+.scan-title{text-align:center;font-size:clamp(26px,6vw,36px);margin-top:10px}

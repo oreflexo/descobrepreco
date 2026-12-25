@@ -31,6 +31,84 @@
   if (btnA) btnA.addEventListener("click", function () { setChoice("accepted"); });
   if (btnR) btnR.addEventListener("click", function () { setChoice("rejected"); });
 
+
+  /* Ranking da cesta por cidade. */
+  (function ranking() {
+    var msg = document.getElementById("ranking-msg");
+    var body = document.getElementById("ranking-body");
+    if (!msg || !body || !cfg.supabaseUrl) return;
+    function brl(v) {
+      return "R$ " + Number(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function dataBR(iso) {
+      if (!iso) return "";
+      var d = new Date(iso);
+      if (isNaN(d)) return "";
+      return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+    }
+    function norm(t) {
+      return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    fetch(cfg.supabaseUrl + "/functions/v1/descobre-ranking", {
+      headers: { "apikey": cfg.supabaseAnonKey, "Authorization": "Bearer " + cfg.supabaseAnonKey }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("ranking");
+      return r.json();
+    }).then(function (d) {
+      var cities = d.cities || [];
+      if (cities.length < 2) throw new Error("ranking");
+      var first = cities[0], last = cities[cities.length - 1];
+      document.getElementById("ranking-diff").innerHTML =
+        "Cesta mais barata: <strong>" + first.city + "/" + first.state + " " + brl(first.total) + "</strong><br>" +
+        "Mais cara: <span class=\"expensive\">" + last.city + "/" + last.state + " " + brl(last.total) + "</span><br>" +
+        "Diferença de " + brl(d.difference) + " (" + String(d.difference_pct).replace(".", ",") + "%)";
+      var list = document.getElementById("ranking-list");
+      list.innerHTML = cities.map(function (c, i) {
+        var cls = i === 0 ? "first" : (i === cities.length - 1 ? "last" : "");
+        var tag = i === 0 ? "cesta mais barata" : (i === cities.length - 1 ? "cesta mais cara" : c.store_count + " lojas monitoradas");
+        return "<li class=\"" + cls + "\" data-city=\"" + norm(c.city) + "\">" +
+          "<span class=\"pos\">" + c.position + "º</span>" +
+          "<span class=\"city\">" + c.city + "/" + c.state + "<small>" + tag + "</small></span>" +
+          "<span class=\"total\">" + brl(c.total) + "</span></li>";
+      }).join("");
+      document.getElementById("ranking-meta").textContent =
+        "Cesta com " + (d.basket.items_count || "") + " itens, preços registrados em supermercados brasileiros. " +
+        "Consulta em " + dataBR(d.checked_at) + ". " + (d.note || "");
+      var items = (d.basket && d.basket.items) || [];
+      document.getElementById("ranking-items").innerHTML = items.map(function (i) {
+        return "<li>" + i.quantity + "x " + i.name + "</li>";
+      }).join("");
+      var texto = "Quanto custa a cesta na tua cidade? Mais barata: " + first.city + "/" + first.state +
+        " " + brl(first.total) + ". Mais cara: " + last.city + "/" + last.state + " " + brl(last.total) +
+        ". Diferença de " + brl(d.difference) + ". Vê o ranking completo: https://descobrepreco.com.br";
+      document.getElementById("share-whatsapp").href =
+        "https://wa.me/?text=" + encodeURIComponent(texto);
+      document.getElementById("share-copy").addEventListener("click", function () {
+        var sm = document.getElementById("share-msg");
+        function done() { sm.textContent = "Texto copiado. Cola onde quiseres compartilhar."; sm.hidden = false; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texto).then(done, function () {
+            sm.textContent = texto; sm.hidden = false;
+          });
+        } else { sm.textContent = texto; sm.hidden = false; }
+      });
+      document.getElementById("ranking-search").addEventListener("input", function (ev) {
+        var q = norm(ev.target.value.trim());
+        var found = null;
+        list.querySelectorAll("li").forEach(function (li) {
+          var hit = q && li.getAttribute("data-city").indexOf(q) === 0;
+          li.classList.toggle("found", !!hit);
+          if (hit && !found) found = li;
+        });
+        if (found) found.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      msg.hidden = true;
+      body.hidden = false;
+    }).catch(function () {
+      msg.textContent = "Não conseguimos montar o ranking agora. O escanear produto aqui embaixo continua funcionando.";
+    });
+  })();
+
   /* Formulário do pedido. */
   var form = document.getElementById("request-form");
   if (!form) return;
