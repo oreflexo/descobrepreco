@@ -38,3 +38,37 @@
 - Privacidade: https://descobrepreco.com.br/privacidade.html
 - Termos: https://descobrepreco.com.br/termos.html
 - Contato: https://descobrepreco.com.br/contato.html
+
+## Cesta básica por capital, novembro de 2026, Dieese e Conab
+
+- Aracaju/SE: R$ 682,73, 1ª entre as 27 capitais, alta de 26,88% em 12 meses. https://descobrepreco.com.br/cesta-basica-aracaju.html
+- Natal/RN: R$ 718,11, 2ª entre as 27 capitais, alta de 21,43% em 12 meses. https://descobrepreco.com.br/cesta-basica-natal.html
+- Maceió/AL: R$ 720,12, 3ª entre as 27 capitais, alta de 26,01% em 12 meses. https://descobrepreco.com.br/cesta-basica-maceio.html
+- João Pessoa/PB: R$ 736,85, 4ª entre as 27 capitais, alta de 23,29% em 12 meses. https://descobrepreco.com.br/cesta-basica-joao-pessoa.html
+- Salvador/BA: R$ 745,62, 5ª entre as 27 capitais, alta de 24,65% em 12 meses. https://descobrepreco.com.br/cesta-basica-salvador.html
+- Recife/PE: R$ 758,02, 6ª entre as 27 capitais, alta de 26,60% em 12 meses. https://descobrepreco.com.br/cesta-basica-recife.html
+- Teresina/PI: R$ 780,76, 7ª entre as 27 capitais, alta de 22,71% em 12 meses. https://descobrepreco.com.br/cesta-basica-teresina.html
+- São Luís/MA: R$ 783,98, 8ª entre as 27 capitais, alta de 25,07% em 12 meses. https://descobrepreco.com.br/cesta-basica-sao-luis.html
+- Rio Branco/AC: R$ 784,98, 9ª entre as 27 capitais, alta de 23,44% em 12 meses. https://descobrepreco.com.br/cesta-basica-rio-branco.html
+- Boa Vista/RR: R$ 789,59, 10ª entre as 27 capitais, alta de 17,99% em 12 meses. https://descobrepreco.com.br/cesta-basica-boa-vista.html
+- Porto Velho/RO: R$ 793,95, 11ª entre as 27 capitais, alta de 29,28% em 12 meses. https://descobrepreco.com.br/cesta-basica-porto-velho.html
+- Macapá/AP: R$ 808,46, 12ª entre as 27 capitais, alta de 25,68% em 12 meses. https://descobrepreco.com.br/cesta-basica-macapa.html
+- Manaus/AM: R$ 811,57, 13ª entre as 27 capitais, alta de 28,95% em 12 meses. https://descobrepreco.com.br/cesta-basica-manaus.html
+- Belém/PA: R$ 832,18, 14ª entre as 27 capitais, alta de 24,92% em 12 meses. https://descobrepreco.com.br/cesta-basica-belem.html
+- Brasília/DF: R$ 875,75, 15ª entre as 27 capitais, alta de 24,50% em 12 meses. https://descobrepreco.com.br/cesta-basica-brasilia.html
+- Fortaleza/CE: R$ 879,55, 16ª entre as 27 capitais, alta de 31,15% em 12 meses. https://descobrepreco.com.br/cesta-basica-fortaleza.html
+- Palmas/TO: R$ 879,62, 17ª entre as 27 capitais, alta de 30,78% em 12 meses. https://descobrepreco.com.br/cesta-basica-palmas.html
+- Belo Horizonte/MG: R$ 898,12, 18ª entre as 27 capitais, alta de 26,14% em 12 meses. https://descobrepreco.com.br/cesta-basica-belo-horizonte.html
+- Goiânia/GO: R$ 898,45, 19ª entre as 27 capitais, alta de 25,24% em 12 meses. https://descobrepreco.com.br/cesta-basica-goiania.html
+- Vitória/ES: R$ 917,27, 20ª entre as 27 capitais, alta de 25,39% em 12 meses. https://descobrepreco.com.br/cesta-basica-vitoria.html
+- Curitiba/PR: R$ 921,49, 21ª entre as 27 capitais, alta de 23,59% em 12 meses. https://descobrepreco.com.br/cesta-basica-curitiba.html
+- Campo Grande/MS: R$ 928,68, 22ª entre as 27 capitais, alta de 19,13% em 12 meses. https://descobrepreco.com.br/cesta-basica-campo-grande.html
+- Porto Alegre/RS: R$ 970,48, 23ª entre as 27 capitais, alta de 22,88% em 12 meses. https://descobrepreco.com.br/cesta-basica-porto-alegre.html
+- Cuiabá/MT: R$ 997,55, 24ª entre as 27 capitais, alta de 26,28% em 12 meses. https://descobrepreco.com.br/cesta-basica-cuiaba.html
+- Florianópolis/SC: R$ 998,47, 25ª entre as 27 capitais, alta de 24,70% em 12 meses. https://descobrepreco.com.br/cesta-basica-florianopolis.html
+- Rio de Janeiro/RJ: R$ 1.003,66, 26ª entre as 27 capitais, alta de 28,02% em 12 meses. https://descobrepreco.com.br/cesta-basica-rio-de-janeiro.html
+- São Paulo/SP: R$ 1.018,49, 27ª entre as 27 capitais, alta de 21,07% em 12 meses. https://descobrepreco.com.br/cesta-basica-sao-paulo.html
+
+## Publicidade
+
+- Anuncie, mídia kit e formatos: https://descobrepreco.com.br/anuncie.html
