@@ -3,38 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a5c2e">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Contato | Descobre Preço</title>
-<meta name="description" content="O canal de contato do Descobre Preço nesta fase de teste é o próprio formulário de pedido de análise.">
+<meta name="description" content="Fale com o Descobre Preço pelo formulário de contato: nome opcional, contato para resposta e mensagem.">
 <link rel="canonical" href="https://descobrepreco.com.br/contato.html">
 <meta property="og:title" content="Contato | Descobre Preço">
-<meta property="og:description" content="O canal de contato do Descobre Preço nesta fase de teste é o próprio formulário de pedido de análise.">
+<meta property="og:description" content="Fale com o Descobre Preço pelo formulário de contato.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://descobrepreco.com.br/contato.html">
-<meta property="og:image" content="https://descobrepreco.com.br/logo.png?v=20261225-5">
+<meta property="og:image" content="https://descobrepreco.com.br/og.png?v=20261229-1">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contato | Descobre Preço">
-<meta name="twitter:description" content="O canal de contato do Descobre Preço nesta fase de teste é o próprio formulário de pedido de análise.">
-<meta name="twitter:image" content="https://descobrepreco.com.br/logo.png?v=20261225-5">
-<link rel="icon" href="favicon.png?v=20261228-1" type="image/png">
-<link rel="stylesheet" href="styles.css?v=20261225-5">
+<meta name="twitter:description" content="Fale com o Descobre Preço pelo formulário de contato.">
+<meta name="twitter:image" content="https://descobrepreco.com.br/og.png?v=20261229-1">
+<link rel="icon" href="favicon.png?v=20261229-1" type="image/png">
+<link rel="stylesheet" href="styles.css?v=20261229-1">
 </head>
 <body>
 <header class="site"><div class="wrap">
-<a href="index.html"><img class="logo" src="logo.png?v=20261225-5" alt="Descobre Preço"></a>
+<a href="index.html"><img class="logo" src="logo.png?v=20261229-1" alt="Descobre Preço" width="800" height="195"></a>
 <nav class="top" aria-label="Principal"><a href="index.html">Início</a><a href="como-funciona.html">Como funciona</a><a href="sobre.html">Sobre</a><a href="contato.html" aria-current="page">Contato</a></nav>
 </div></header>
-<main><div class="wrap">
+<main><div class="wrap narrow">
 <h1>Contato</h1>
-<p>Nesta fase de teste, o canal do Descobre Preço é o próprio formulário de pedido. É por ele que a análise é pedida e é no contato que você informar nele, e-mail ou WhatsApp, que a devolutiva chega.</p>
-<p>Para pedir uma análise, corrigir um pedido já enviado ou exercer direitos sobre seus dados, como acesso e exclusão, use o formulário e escreva no campo do nome do produto o que você precisa, informando o mesmo contato usado no pedido original. Assim conseguimos localizar e responder.</p>
-<p><a href="escanear-produto.html">Ir para o formulário</a></p>
+<p>Use este formulário para falar com o Descobre Preço: dúvida, correção, pedido sobre seus dados ou qualquer outro assunto. A resposta chega no contato que você informar, e-mail ou WhatsApp.</p>
+<p>Para descobrir se um preço está bom, use a página de <a href="escanear-produto.html">escanear produto</a>, que identifica na hora e mostra o preço registrado quando houver.</p>
+<section class="panel" aria-label="Formulário de contato">
+<form id="contact-form" novalidate>
+<label for="c-nome">Nome <span class="optional">opcional</span></label>
+<input type="text" id="c-nome" autocomplete="name" placeholder="Como podemos te chamar">
+<label for="c-contato">E-mail ou WhatsApp para resposta</label>
+<input type="text" id="c-contato" autocomplete="email" placeholder="seu@email.com ou (51) 99999-9999" required>
+<label for="c-assunto">Assunto <span class="optional">opcional</span></label>
+<input type="text" id="c-assunto" autocomplete="off" placeholder="Ex.: correção de um preço">
+<label for="c-mensagem">Mensagem</label>
+<textarea id="c-mensagem" rows="5" placeholder="Escreve aqui o que você precisa" required></textarea>
+<label class="check" for="c-privacy"><input type="checkbox" id="c-privacy" aria-label="Aceito a política de privacidade"><span>Aceito a <a href="privacidade.html">política de privacidade</a>. O contato é usado só para responder esta mensagem.</span></label>
+<button class="btn big" id="contact-submit" type="submit">Enviar mensagem</button>
+<div class="msg" id="contact-msg" hidden role="status" aria-live="polite"></div>
+</form>
+</section>
 <p>Não publicamos um e-mail de contato nesta fase para não criar um canal sem atendimento garantido. Quando houver um endereço oficial monitorado, ele aparece aqui.</p>
 </div></main>
 <footer class="site"><div class="wrap">
 <nav aria-label="Institucional">
 <a href="sobre.html">Sobre</a><a href="como-funciona.html">Como funciona</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a><a href="contato.html">Contato</a><a href="anuncie.html">Anuncie</a>
 </nav>
-<p>Descobre Preço. Análise de preço assistida e revisada, com fonte e data. Preços mudam, confira sempre na loja antes de comprar.</p>
+<p>Descobre Preço. Identificação na hora, preço registrado quando houver e análise revisada opcional, com fonte e data. Preços mudam, confira sempre na loja antes de comprar.</p>
 <p class="berau-credit">Criado por Be<span>rau.</span> · <a href="https://www.berau.com.br" target="_blank" rel="noopener">www.berau.com.br</a></p>
 </div></footer>
 <div id="consent" hidden role="dialog" aria-label="Consentimento de cookies">
@@ -42,6 +58,6 @@
 <div class="row"><button id="consent-accept" type="button">Aceitar</button><button id="consent-reject" type="button">Recusar</button></div>
 </div>
 <script src="config.js"></script>
-<script src="app.js?v=20261225-5"></script>
+<script src="app.js?v=20261229-1"></script>
 </body>
 </html>

@@ -32,6 +32,157 @@
   if (btnR) btnR.addEventListener("click", function () { setChoice("rejected"); });
 
 
+
+  /* Eventos de Analytics: só com consentimento aceito e GA carregado.
+     Só o parâmetro ferramenta é aceito, nunca código, nome de produto ou contato. */
+  function dpEvent(name, params) {
+    var accepted = false;
+    try { accepted = localStorage.getItem("dp-consent") === "accepted"; } catch (e) {}
+    if (!accepted || !window.__dpGaLoaded || typeof window.gtag !== "function") return;
+    var clean = {};
+    if (params && typeof params.ferramenta === "string" && /^[a-z0-9_]+$/.test(params.ferramenta)) {
+      clean.ferramenta = params.ferramenta;
+    }
+    window.gtag("event", name, clean);
+  }
+  window.dpEvent = dpEvent;
+
+  /* Compartilhar no WhatsApp: link da página sempre com UTM de compartilhamento. */
+  function dpSharedPageUrl() {
+    var canonical = document.querySelector('link[rel="canonical"]');
+    var base = canonical && canonical.href ? canonical.href.split(/[?#]/)[0]
+      : "https://descobrepreco.com.br/" + (location.pathname.split("/").pop() || "index.html");
+    return base + "?utm_source=whatsapp&utm_medium=share";
+  }
+  function dpShareHref(text) {
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    return "https://wa.me/?text=" + encodeURIComponent((t ? t + " " : "") + dpSharedPageUrl());
+  }
+  function dpUpdateShare(ferramenta, resultText) {
+    var link = document.querySelector('a.dp-share-wa[data-ferramenta="' + ferramenta + '"]');
+    if (!link) return;
+    link.href = dpShareHref(resultText);
+    link.hidden = false;
+  }
+  window.dpUpdateShare = dpUpdateShare;
+  window.dpShareHref = dpShareHref;
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="https://wa.me/"]') : null;
+    if (!a) return;
+    var ferramenta = a.getAttribute("data-ferramenta") ||
+      (location.pathname.split("/").pop() || "index").replace(/\.html$/, "").replace(/-/g, "_");
+    dpEvent("whatsapp_clicado", { ferramenta: ferramenta });
+  });
+
+  /* Histórico local de consultas: só neste aparelho, sem contato e sem foto. */
+  var DP_HISTORY_KEY = "dp-history-v1";
+  function dpHistoryRead() {
+    try {
+      var list = JSON.parse(localStorage.getItem(DP_HISTORY_KEY) || "[]");
+      return Array.isArray(list) ? list.filter(function (i) { return i && i.label && i.page; }) : [];
+    } catch (e) { return []; }
+  }
+  function dpHistoryRender() {
+    var box = document.getElementById("dp-history");
+    var listEl = document.getElementById("dp-history-list");
+    if (!box || !listEl) return;
+    var list = dpHistoryRead();
+    box.hidden = !list.length;
+    listEl.innerHTML = list.map(function (i) {
+      var d = new Date(i.date);
+      var when = isNaN(d) ? "" : d.toLocaleDateString("pt-BR");
+      var esc = function (t) {
+        return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      };
+      return '<li><a href="' + esc(i.page) + '">' + esc(i.label) + "</a>" +
+        (i.result ? ' <span class="dp-history-result">' + esc(i.result) + "</span>" : "") +
+        (when ? ' <time datetime="' + esc(i.date) + '">' + esc(when) + "</time>" : "") + "</li>";
+    }).join("");
+  }
+  function dpHistoryAdd(label, result, page) {
+    var clean = function (t, max) {
+      return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, max);
+    };
+    var safePage = /^[a-z0-9-]+\.html$/.test(page || "")
+      ? page : (location.pathname.split("/").pop() || "index.html");
+    var entry = {
+      label: clean(label, 90), result: clean(result, 160),
+      date: new Date().toISOString(), page: safePage
+    };
+    if (!entry.label) return;
+    var list = dpHistoryRead().filter(function (i) {
+      return !(i.label === entry.label && i.result === entry.result && i.page === entry.page);
+    });
+    list.unshift(entry);
+    try { localStorage.setItem(DP_HISTORY_KEY, JSON.stringify(list.slice(0, 10))); } catch (e) {}
+    dpHistoryRender();
+  }
+  window.dpHistoryAdd = dpHistoryAdd;
+  dpHistoryRender();
+  var historyClear = document.getElementById("dp-history-clear");
+  if (historyClear) historyClear.addEventListener("click", function () {
+    try { localStorage.removeItem(DP_HISTORY_KEY); } catch (e) {}
+    dpHistoryRender();
+  });
+
+  /* Contato próprio: mesma fila descobre_requests, sem evento com dado pessoal. */
+  var contactForm = document.getElementById("contact-form");
+  if (contactForm) contactForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var msg = document.getElementById("contact-msg");
+    var btn = document.getElementById("contact-submit");
+    var nome = document.getElementById("c-nome").value.trim();
+    var contato = document.getElementById("c-contato").value.trim();
+    var assunto = document.getElementById("c-assunto").value.trim();
+    var mensagem = document.getElementById("c-mensagem").value.trim().replace(/\s+/g, " ");
+    var aceito = document.getElementById("c-privacy").checked;
+    function contactShow(ok, text) {
+      msg.className = "msg " + (ok ? "ok" : "err");
+      msg.textContent = text;
+      msg.hidden = false;
+      msg.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (!contato) return contactShow(false, "Informe um e-mail ou WhatsApp para receber a resposta.");
+    if (!mensagem) return contactShow(false, "Escreve a mensagem antes de enviar.");
+    if (!aceito) return contactShow(false, "Aceite a política de privacidade para enviar.");
+    var resumo = mensagem.length > 500 ? mensagem.slice(0, 500) + "..." : mensagem;
+    var productName = "Contato: " + (nome ? "(" + nome + ") " : "") +
+      (assunto ? assunto + " | " : "") + resumo;
+    btn.disabled = true;
+    btn.textContent = "Enviando...";
+    fetch(cfg.supabaseUrl + "/rest/v1/descobre_requests", {
+      method: "POST",
+      headers: {
+        "apikey": cfg.supabaseAnonKey,
+        "Authorization": "Bearer " + cfg.supabaseAnonKey,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        origin: "manual",
+        code: null,
+        product_name: productName,
+        price_seen: null,
+        store_seen: null,
+        urgency: "sem_pressa",
+        contact: contato,
+        photo_data: null
+      })
+    }).then(function (resp) {
+      if (!resp.ok) throw new Error("http " + resp.status);
+      dpEvent("contato_enviado");
+      contactForm.reset();
+      contactShow(true, "Mensagem enviada. A resposta chega no contato que você informou. Obrigado por falar com o Descobre Preço.");
+    }).catch(function () {
+      contactShow(false, "Não foi possível enviar agora. Sua mensagem continua preenchida, confira a conexão e tente de novo.");
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = "Enviar mensagem";
+    });
+  });
+
   /* Ranking da cesta: reserva estatica Dieese/Conab exibida na hora;
      a funcao descobre-ranking substitui quando responde com cidades. */
   (function ranking() {
@@ -135,7 +286,7 @@
             first.city + "/" + first.state + " " + brl(first.total) + "; mais cara, " + last.city + "/" + last.state +
             " " + brl(last.total) + ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
             (poa ? "Porto Alegre/RS está em " + pos + "º, com " + brl(poa.total) + ". " : "") +
-            "Fonte: Dieese e Conab, novembro de 2026. Vê o ranking das 27 capitais: https://descobrepreco.com.br/ranking-cesta-basica.html";
+            "Fonte: Dieese e Conab, novembro de 2026. Vê o ranking das 27 capitais: https://descobrepreco.com.br/ranking-cesta-basica.html?utm_source=whatsapp&utm_medium=share";
         }
       });
     }
@@ -178,7 +329,7 @@
             " " + brl(first.total) + ". Mais cara: " + last.city + "/" + last.state + " " + brl(last.total) +
             ". Diferença de " + brl(difference) + " (" + pct1(differencePct) + "). " +
             "Fonte: preço registrado em supermercados brasileiros, consulta em " + dataBR(d.checked_at) +
-            ". Vê o ranking completo: https://descobrepreco.com.br/ranking-cesta-basica.html";
+            ". Vê o ranking completo: https://descobrepreco.com.br/ranking-cesta-basica.html?utm_source=whatsapp&utm_medium=share";
         }
       });
     }).catch(function () {
@@ -227,6 +378,7 @@
     scanPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function startScan() {
+    dpEvent("scan_iniciado", { ferramenta: "escanear" });
     setOrigin("scan");
     show(photoPanel, false);
     show(scanPanel, true);
@@ -421,6 +573,13 @@
         (r.product_name ? "<p>Produto identificado: <strong>" + esc(r.product_name) + "</strong>.</p>" : "<p>Não deu para identificar o produto com segurança pelo código, foto ou nome informado.</p>") +
         "<p>Ainda não há preço registrado para comparar. Consulta em " + esc(when) + ".</p>" + fontes + "</div>";
       resultPanel.hidden = false;
+      dpEvent("sem_base", { ferramenta: "escanear" });
+      dpHistoryAdd(r.product_name || (d.code ? "Produto código " + d.code : "Consulta de produto"),
+        "Sem preço registrado ainda", "escanear-produto.html");
+      dpUpdateShare("escanear", (r.product_name
+        ? "Consultei " + r.product_name + " no Descobre Preço e ainda não há preço registrado para comparar."
+        : "Consultei um produto no Descobre Preço e ainda não há preço registrado para comparar.") +
+        " Identifica na hora e vê o preço registrado quando houver:");
       showReview();
       resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -474,6 +633,15 @@
     resultPanel.className = "msg ok";
     resultPanel.innerHTML = html;
     resultPanel.hidden = false;
+    dpEvent("preco_encontrado", { ferramenta: "escanear" });
+    dpHistoryAdd(r.product_name || (d.code ? "Produto código " + d.code : "Consulta de produto"),
+      (verdictNames[r.verdict] || "Menor preço registrado") + ": " + money(r.lowest_price) +
+        (r.best_store ? " em " + r.best_store : ""), "escanear-produto.html");
+    dpUpdateShare("escanear", (r.product_name || "Produto consultado") + ": " +
+      (verdictNames[r.verdict] || "menor preço registrado").toLowerCase() +
+      ", menor preço registrado de " + money(r.lowest_price) +
+      (r.best_store ? " em " + r.best_store : "") + ", consulta em " + when +
+      " no Descobre Preço. Vê a tua consulta:");
     showReview();
     resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -553,6 +721,7 @@
       formMsg.className = "msg ok";
       formMsg.innerHTML = "<strong>Pedido de análise revisada recebido.</strong> Você recebe no contato informado a conferência completa, com veredito, menor preço, loja, fonte e data. Não prometemos prazo fixo.";
       formMsg.hidden = false;
+      dpEvent("analise_pedida", { ferramenta: "escanear" });
       formMsg.scrollIntoView({ behavior: "smooth", block: "center" });
     }).catch(function () {
       formError("Não foi possível enviar agora. Seus dados continuam preenchidos, confira a conexão e tente de novo.");

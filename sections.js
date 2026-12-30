@@ -188,6 +188,15 @@
     });
   }
 
+
+  /* Uso de calculadora: evento sem dado pessoal, histórico local e
+     botão de WhatsApp com o resultado atual. Helpers vivem em app.js. */
+  function uso(ferramenta, rotulo, resultadoCurto, textoCompartilhar, pagina) {
+    if (typeof window.dpEvent === "function") window.dpEvent("calculadora_usada", { ferramenta: ferramenta });
+    if (typeof window.dpHistoryAdd === "function") window.dpHistoryAdd(rotulo, resultadoCurto, pagina);
+    if (typeof window.dpUpdateShare === "function") window.dpUpdateShare(ferramenta, textoCompartilhar);
+  }
+
   /* Big Mac */
   var bigBtn = el("bigmac-btn");
   if (bigBtn) bigBtn.addEventListener("click", function () {
@@ -198,6 +207,11 @@
       num(r.quantidade, 1) + " Big Macs</strong> de " + brl(r.preco) +
       ". Conta: " + brl(valor) + " dividido por " + brl(r.preco) +
       ". Preço do Brasil em julho de 2026, The Economist.");
+    uso("escala_big_mac", "Escala Big Mac",
+      brl(valor) + " = " + num(r.quantidade, 1) + " Big Macs",
+      "Com " + brl(valor) + " dá para comprar " + num(r.quantidade, 1) +
+        " Big Macs de " + brl(r.preco) + " (Brasil, julho de 2026, The Economist). Calcula o teu valor:",
+      "escala-big-mac.html");
   });
 
   /* Viagem: cidade qualquer digitada, capital de referência opcional */
@@ -266,6 +280,11 @@
         ? "<br>Atenção ao exterior: confira limite e imposto de importação na volta, garantia válida no Brasil, voltagem e plugue, e o IOF do cartão se pagar nele. Esses custos não entram na conta acima."
         : "";
       show("viagem-result", "<strong>" + r.veredito + ".</strong> " + produto + "<br>" + conta + cesta + exterior);
+      uso("vale_comprar_viagem", "Vale comprar na viagem",
+        r.veredito + ": total lá " + brl(r.totalLa) + " contra " + brl(aqui) + " aqui",
+        r.veredito + ": total lá de " + brl(r.totalLa) + ", já com o custo de trazer, contra " +
+          brl(aqui) + " aqui. Compara o teu caso:",
+        "vale-comprar-na-viagem.html");
     });
   }
 
@@ -285,6 +304,11 @@
     show("quilo-result", "<strong>" + veredito + "</strong><br>Embalagem 1: " +
       brl(r.um.porUnidade) + " por " + r.um.rotulo + ". Embalagem 2: " +
       brl(r.dois.porUnidade) + " por " + r.dois.rotulo + ".");
+    uso("preco_por_quilo", "Preço por quilo",
+      veredito + " " + brl(r.um.porUnidade) + "/" + r.um.rotulo + " contra " + brl(r.dois.porUnidade) + "/" + r.dois.rotulo,
+      veredito + " Embalagem 1: " + brl(r.um.porUnidade) + " por " + r.um.rotulo +
+        ". Embalagem 2: " + brl(r.dois.porUnidade) + " por " + r.dois.rotulo + ". Compara as tuas:",
+      "preco-por-quilo.html");
   });
 
   /* Desconto de verdade */
@@ -303,6 +327,12 @@
         : "O preço final fica igual ao preço antigo. Desconto real de zero.";
     show("desc-result", texto + "<br>Preço final: <strong>" + brl(r.precoFinal) + "</strong>. " +
       "O anúncio mostra " + pct(r.descontoAnunciadoPct) + " de desconto, sem contar frete e Pix.");
+    uso("desconto_de_verdade", "Desconto de verdade",
+      "Preço final " + brl(r.precoFinal) + ", desconto real de " + pct(r.descontoRealPct),
+      "Preço final de " + brl(r.precoFinal) + " com frete e Pix, desconto real de " +
+        pct(r.descontoRealPct) + " (o anúncio mostra " + pct(r.descontoAnunciadoPct) +
+        "). Calcula o teu:",
+      "desconto-de-verdade.html");
   });
 
   /* Comparar online */
@@ -322,6 +352,11 @@
     box.hidden = false;
     show("online-result", "Links de busca montados para <strong>" + esc(produto) +
       "</strong>, sem link de afiliado. Confere preço, frete e prazo em cada loja.");
+    uso("comparar_online", "Comparar online",
+      "Links de busca montados em " + links.length + " lojas",
+      "Montei buscas prontas para " + produto + " em " + links.length +
+        " lojas, sem link de afiliado. Monta as tuas:",
+      "comparar-precos-online.html");
   });
 
   /* Inflação do teu bolso */
@@ -337,5 +372,11 @@
       num(meses, meses % 1 ? 1 : 0) + (meses === 1 ? " mês" : " meses") +
       ", de " + brl(antes) + " para " + brl(agora) + ".<br>Alta anualizada: <strong>" +
       pct(r.anualizadaPct) + " ao ano</strong>, se esse ritmo se mantivesse por 12 meses.");
+    uso("inflacao_bolso", "Inflação do bolso",
+      "Preço " + direcao + " " + pct(Math.abs(r.altaPct)) + ", " + pct(r.anualizadaPct) + " ao ano",
+      "O que eu compro " + direcao + " " + pct(Math.abs(r.altaPct)) + " em " +
+        num(meses, meses % 1 ? 1 : 0) + (meses === 1 ? " mês" : " meses") +
+        ", alta anualizada de " + pct(r.anualizadaPct) + " ao ano. Calcula a tua:",
+      "inflacao-do-bolso.html");
   });
 })();
