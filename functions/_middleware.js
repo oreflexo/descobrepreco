@@ -11,5 +11,13 @@ export async function onRequest(context) {
   if (ASSETS.has(name)) return context.next();
   const rewrite = new URL(url);
   rewrite.pathname = url.pathname === "/" ? "/en/index.html" : "/en" + url.pathname;
-  return context.env.ASSETS.fetch(new Request(rewrite, context.request));
+  let response = await context.env.ASSETS.fetch(new Request(rewrite, context.request));
+  if (response.status >= 300 && response.status < 400) {
+    const location = response.headers.get("location");
+    if (location) {
+      const target = new URL(location, url);
+      response = await context.env.ASSETS.fetch(new Request(target, context.request));
+    }
+  }
+  return response;
 }
