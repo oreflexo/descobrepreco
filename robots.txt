@@ -17,3 +17,4 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://descobrepreco.com.br/sitemap.xml
+Sitemap: https://en.descobrepreco.com.br/sitemap-en.xml
