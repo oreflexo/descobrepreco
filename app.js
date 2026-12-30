@@ -152,15 +152,15 @@
       (assunto ? assunto + " | " : "") + resumo;
     btn.disabled = true;
     btn.textContent = "Enviando...";
-    fetch(cfg.supabaseUrl + "/rest/v1/descobre_requests", {
+    fetch(cfg.supabaseUrl + "/functions/v1/descobre-queue", {
       method: "POST",
       headers: {
         "apikey": cfg.supabaseAnonKey,
         "Authorization": "Bearer " + cfg.supabaseAnonKey,
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
+        type: "contact",
         origin: "manual",
         code: null,
         product_name: productName,
@@ -230,6 +230,11 @@
       if (isNaN(d)) return "";
       return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
     }
+    function escR(t) {
+      return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
     function norm(t) {
       return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
@@ -240,8 +245,8 @@
       var differencePct = first.total ? difference / first.total * 100 : 0;
       document.getElementById("ranking-lead").textContent = opts.lead;
       document.getElementById("ranking-diff").innerHTML =
-        "Cesta mais barata: <strong>" + first.city + "/" + first.state + " " + brl(first.total) + "</strong><br>" +
-        "Mais cara: <span class=\"expensive\">" + last.city + "/" + last.state + " " + brl(last.total) + "</span><br>" +
+        "Cesta mais barata: <strong>" + escR(first.city) + "/" + escR(first.state) + " " + brl(first.total) + "</strong><br>" +
+        "Mais cara: <span class=\"expensive\">" + escR(last.city) + "/" + escR(last.state) + " " + brl(last.total) + "</span><br>" +
         "Diferença de " + brl(difference) + " (" + pct1(differencePct) + ")";
       document.getElementById("ranking-list").innerHTML = cities.map(function (c, i) {
         var cls = [];
@@ -253,9 +258,9 @@
         if (i === cities.length - 1) tags.push("cesta mais cara");
         if (opts.highlightCity && norm(c.city) === norm(opts.highlightCity)) tags.push("em destaque");
         tags.push(opts.tag(c));
-        return "<li class=\"" + cls.join(" ") + "\" data-city=\"" + norm(c.city) + "\">" +
+        return "<li class=\"" + cls.join(" ") + "\" data-city=\"" + escR(norm(c.city)) + "\">" +
           "<span class=\"pos\">" + (i + 1) + "º</span>" +
-          "<span class=\"city\">" + c.city + "/" + c.state + "<small>" + tags.join(" · ") + "</small></span>" +
+          "<span class=\"city\">" + escR(c.city) + "/" + escR(c.state) + "<small>" + escR(tags.join(" · ")) + "</small></span>" +
           "<span class=\"total\">" + brl(c.total) + "</span></li>";
       }).join("");
       document.getElementById("ranking-meta").textContent = opts.meta;
@@ -263,7 +268,7 @@
       var items = opts.items || [];
       wrap.hidden = !items.length;
       document.getElementById("ranking-items").innerHTML = items.map(function (i) {
-        return "<li>" + i.quantity + "x " + i.name + "</li>";
+        return "<li>" + escR(i.quantity) + "x " + escR(i.name) + "</li>";
       }).join("");
       shareText = opts.share(first, last, difference, differencePct, cities);
       document.getElementById("share-whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(shareText);
@@ -458,11 +463,11 @@
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       var quality = 0.82;
       var data = canvas.toDataURL("image/jpeg", quality);
-      while (data.length > 700000 && quality > 0.35) {
+      while (data.length > 450000 && quality > 0.35) {
         quality -= 0.12;
         data = canvas.toDataURL("image/jpeg", quality);
       }
-      if (data.length > 850000) {
+      if (data.length > 500000) {
         photoMsg.textContent = "A foto ficou grande demais. Tente outra, mais perto do produto.";
         photoMsg.hidden = false;
         return;
@@ -628,6 +633,10 @@
     html += fontes;
     html += "<p>Consulta em " + esc(when) + ". Preços registrados podem mudar, confira na loja.</p>";
     var bestUrl = r.best_url || (offers[0] && offers[0].url) || null;
+    try {
+      var bu = bestUrl ? new URL(bestUrl) : null;
+      if (!bu || bu.protocol !== "https:" || bu.username || bu.password) bestUrl = null;
+    } catch (e) { bestUrl = null; }
     if (bestUrl) html += '<a class="offer-link" href="' + esc(bestUrl) + '" target="_blank" rel="noopener">Ver oferta</a>';
     html += "</div>";
     resultPanel.className = "msg ok";
@@ -698,15 +707,15 @@
     if (err) return formError(err);
     reviewBtn.disabled = true;
     reviewBtn.textContent = "Enviando...";
-    fetch(cfg.supabaseUrl + "/rest/v1/descobre_requests", {
+    fetch(cfg.supabaseUrl + "/functions/v1/descobre-queue", {
       method: "POST",
       headers: {
         "apikey": cfg.supabaseAnonKey,
         "Authorization": "Bearer " + cfg.supabaseAnonKey,
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
+        type: "review",
         origin: origin,
         code: d.code || null,
         product_name: d.name || null,
